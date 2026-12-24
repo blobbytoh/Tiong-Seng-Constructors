@@ -12,13 +12,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@shopify/react-native-skia": "^2.14.0",
     "@tiongseng/document-tracker": "file:modules/document-tracker",
     "react": "19.3.0",
     "react-native": "0.89.1",
+    "react-native-blob-util": "^1.2.0",
     "react-native-nitro-image": "^0.15.2",
     "react-native-nitro-modules": "^0.37.2",
+    "react-native-reanimated": "^4.9.0",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-vision-camera": "^5.2.5",
+    "react-native-vision-camera-mlkit": "^2.0.1",
     "react-native-vision-camera-worklets": "^5.2.5",
     "react-native-worklets": "^0.15.0"
   },

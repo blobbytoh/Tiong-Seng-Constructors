@@ -3,6 +3,7 @@
 #include <opencv2/opencv.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -17,10 +18,15 @@ namespace margelo::nitro::tiongseng::documenttracker {
 namespace {
 
 // Keep these constants aligned with the Kotlin implementation.
-constexpr double kMaxAnalysisSide = 960.0;
-constexpr double kMinAreaRatio = 0.10;
-constexpr double kMaxAreaRatio = 0.96;
-constexpr double kMinQuadFill = 0.70;
+constexpr double kMaxAnalysisSide = 1024.0;
+constexpr double kMinAreaRatio = 0.06;
+constexpr double kMaxAreaRatio = 0.985;
+constexpr double kMinQuadFill = 0.58;
+constexpr double kMinEdgeSupport = 0.10;
+constexpr double kMinCornerAngleDeg = 35.0;
+constexpr double kMaxAspectRatio = 6.0;
+constexpr double kMinContrast = 6.0;
+constexpr size_t kMaxContoursPerMask = 8;
 constexpr double kMinDetectionConfidence = 0.45;
 constexpr int64_t kRedetectIntervalMs = 900;
 constexpr size_t kMinFeaturesToTrack = 8;
@@ -285,120 +291,522 @@ double sampleEdgeSupport(
   return total == 0 ? 0.0 : static_cast<double>(hits) / static_cast<double>(total);
 }
 
+double minCornerAngleDeg(const std::vector<cv::Point2f>& corners) {
+  double smallest = 180.0;
+  for (int index = 0; index < 4; ++index) {
+    const auto& previous = corners[(index + 3) % 4];
+    const auto& current = corners[index];
+    const auto& next = corners[(index + 1) % 4];
+    const double ax = static_cast<double>(previous.x) - current.x;
+    const double ay = static_cast<double>(previous.y) - current.y;
+    const double bx = static_cast<double>(next.x) - current.x;
+    const double by = static_cast<double>(next.y) - current.y;
+    const double lengthA = std::hypot(ax, ay);
+    const double lengthB = std::hypot(bx, by);
+    if (lengthA < 1e-6 || lengthB < 1e-6) {
+      return 0.0;
+    }
+    const double cosine = std::clamp((ax * bx + ay * by) / (lengthA * lengthB), -1.0, 1.0);
+    const double angle = std::acos(cosine) * 180.0 / 3.14159265358979323846;
+    if (angle < smallest) {
+      smallest = angle;
+    }
+  }
+  return smallest;
+}
+
+double quadAspect(const std::vector<cv::Point2f>& corners) {
+  const double top = pointDistance(corners[1], corners[0]);
+  const double right = pointDistance(corners[2], corners[1]);
+  const double bottom = pointDistance(corners[2], corners[3]);
+  const double left = pointDistance(corners[3], corners[0]);
+  const double averageWidth = (top + bottom) / 2.0;
+  const double averageHeight = (left + right) / 2.0;
+  const double longSide = std::max(averageWidth, averageHeight);
+  const double shortSide = std::max(1.0, std::min(averageWidth, averageHeight));
+  return longSide / shortSide;
+}
+
+double medianOf(std::vector<int>& values) {
+  if (values.empty()) {
+    return 0.0;
+  }
+  const size_t middle = values.size() / 2;
+  std::nth_element(values.begin(), values.begin() + middle, values.end());
+  const int upper = values[middle];
+  if (values.size() % 2 == 1) {
+    return static_cast<double>(upper);
+  }
+  const int lower = *std::max_element(values.begin(), values.begin() + middle);
+  return (static_cast<double>(lower) + static_cast<double>(upper)) / 2.0;
+}
+
+double sampleInsideOutsideContrast(
+    const std::vector<cv::Point2f>& corners,
+    const cv::Mat& gray) {
+  const int width = gray.cols;
+  const int height = gray.rows;
+  auto sample = [&](double px, double py, int& value) -> bool {
+    const int x = static_cast<int>(std::lround(px));
+    const int y = static_cast<int>(std::lround(py));
+    if (x < 0 || x >= width || y < 0 || y >= height) {
+      return false;
+    }
+    value = gray.at<uchar>(y, x);
+    return true;
+  };
+
+  // Use medians so printed text and table lines inside the page do not lower
+  // its brightness, and a printed box does not look like a separate page.
+  std::vector<int> insideValues;
+  insideValues.reserve(25);
+  for (int ui = 1; ui <= 5; ++ui) {
+    const double u = ui / 6.0;
+    for (int vi = 1; vi <= 5; ++vi) {
+      const double v = vi / 6.0;
+      const double px = (1 - u) * (1 - v) * corners[0].x +
+                        u * (1 - v) * corners[1].x + u * v * corners[2].x +
+                        (1 - u) * v * corners[3].x;
+      const double py = (1 - u) * (1 - v) * corners[0].y +
+                        u * (1 - v) * corners[1].y + u * v * corners[2].y +
+                        (1 - u) * v * corners[3].y;
+      int value = 0;
+      if (sample(px, py, value)) {
+        insideValues.push_back(value);
+      }
+    }
+  }
+  if (insideValues.empty()) {
+    return 0.0;
+  }
+
+  const double diagonal =
+      std::max(pointDistance(corners[0], corners[2]), pointDistance(corners[1], corners[3]));
+  const double baseOffset = std::max(3.0, diagonal * 0.025);
+  const double fractions[] = {0.2, 0.35, 0.5, 0.65, 0.8};
+  const double scales[] = {1.0, 0.5, 0.25};
+  std::vector<int> outsideValues;
+  outsideValues.reserve(20);
+  // A page that fills the frame has few or no outside pixels. Try a closer
+  // ring before giving up.
+  for (const double scale : scales) {
+    const double offset = std::max(2.0, baseOffset * scale);
+    outsideValues.clear();
+    for (int edge = 0; edge < 4; ++edge) {
+      const auto& a = corners[edge];
+      const auto& b = corners[(edge + 1) % 4];
+      const double dx = static_cast<double>(b.x) - a.x;
+      const double dy = static_cast<double>(b.y) - a.y;
+      const double length = std::hypot(dx, dy);
+      if (length < 1e-6) {
+        continue;
+      }
+      // Clockwise quad in image coordinates: the outward normal is (dy, -dx).
+      const double nx = dy / length;
+      const double ny = -dx / length;
+      for (const double fraction : fractions) {
+        int value = 0;
+        if (sample(a.x + dx * fraction + nx * offset, a.y + dy * fraction + ny * offset, value)) {
+          outsideValues.push_back(value);
+        }
+      }
+    }
+    if (outsideValues.size() >= 4) {
+      break;
+    }
+  }
+  if (outsideValues.empty()) {
+    return -1.0;
+  }
+  return std::abs(medianOf(insideValues) - medianOf(outsideValues));
+}
+
+double scoreQuad(
+    const std::vector<cv::Point2f>& corners,
+    double contourArea,
+    double frameArea,
+    const cv::Mat& edgeBand,
+    const cv::Mat& blurred) {
+  const double quadArea = polygonArea(corners);
+  if (quadArea <= 0.0) {
+    return -1.0;
+  }
+  const double areaRatio = quadArea / frameArea;
+  if (areaRatio < kMinAreaRatio || areaRatio > kMaxAreaRatio) {
+    return -1.0;
+  }
+
+  // A real page outline fills most of the polygon that wraps it.
+  const double quadFill = std::clamp(contourArea / quadArea, 0.0, 1.0);
+  if (quadFill < kMinQuadFill) {
+    return -1.0;
+  }
+  const double minAngle = minCornerAngleDeg(corners);
+  if (minAngle < kMinCornerAngleDeg) {
+    return -1.0;
+  }
+  const double aspect = quadAspect(corners);
+  if (aspect > kMaxAspectRatio) {
+    return -1.0;
+  }
+
+  // Fraction of sampled edge points that sit on a Canny edge.
+  const double edgeSupport = sampleEdgeSupport(corners, edgeBand);
+  if (edgeSupport < kMinEdgeSupport) {
+    return -1.0;
+  }
+
+  // A page usually differs in brightness from the surface around it. The
+  // contrast term rejects rectangles that only share a few edge pixels.
+  // A negative result means the page fills the frame and has no outside
+  // pixels; use a neutral score instead of rejecting a full-frame page.
+  const double contrast = sampleInsideOutsideContrast(corners, blurred);
+  if (contrast >= 0.0 && contrast < kMinContrast) {
+    return -1.0;
+  }
+
+  const double fillScore = std::clamp((quadFill - 0.55) / 0.40, 0.0, 1.0);
+  const double areaScore = std::clamp((areaRatio - kMinAreaRatio) / 0.45, 0.0, 1.0);
+  const double contrastScore =
+      contrast < 0.0 ? 0.5 : std::clamp(contrast / 64.0, 0.0, 1.0);
+  const double angleScore = std::clamp((minAngle - kMinCornerAngleDeg) / 40.0, 0.0, 1.0);
+  double aspectScore;
+  if (aspect < 1.05) {
+    aspectScore = std::clamp((aspect - 0.90) / 0.15, 0.0, 1.0);
+  } else if (aspect <= 3.6) {
+    aspectScore = 1.0;
+  } else {
+    aspectScore = std::clamp((kMaxAspectRatio - aspect) / (kMaxAspectRatio - 3.6), 0.0, 1.0);
+  }
+
+  return std::clamp(0.20 * fillScore + 0.15 * areaScore + 0.30 * edgeSupport +
+                        0.20 * contrastScore + 0.05 * angleScore + 0.10 * aspectScore,
+                    0.0, 1.0);
+}
+
+struct LineFit {
+  double px = 0.0;
+  double py = 0.0;
+  double dx = 0.0;
+  double dy = 0.0;
+};
+
+bool fitLine(const std::vector<cv::Point2d>& points, LineFit& out) {
+  if (points.size() < 2) {
+    return false;
+  }
+  double meanX = 0.0;
+  double meanY = 0.0;
+  for (const auto& point : points) {
+    meanX += point.x;
+    meanY += point.y;
+  }
+  meanX /= static_cast<double>(points.size());
+  meanY /= static_cast<double>(points.size());
+  double sxx = 0.0;
+  double sxy = 0.0;
+  double syy = 0.0;
+  for (const auto& point : points) {
+    const double dx = point.x - meanX;
+    const double dy = point.y - meanY;
+    sxx += dx * dx;
+    sxy += dx * dy;
+    syy += dy * dy;
+  }
+  if (sxx + syy < 1e-6) {
+    return false;
+  }
+  const double theta = 0.5 * std::atan2(2.0 * sxy, sxx - syy);
+  out.px = meanX;
+  out.py = meanY;
+  out.dx = std::cos(theta);
+  out.dy = std::sin(theta);
+  double residual = 0.0;
+  for (const auto& point : points) {
+    const double distance = (point.x - meanX) * out.dy - (point.y - meanY) * out.dx;
+    residual += distance * distance;
+  }
+  return residual / static_cast<double>(points.size()) <= 4.0;
+}
+
+bool fitLineRobust(const std::vector<cv::Point2d>& points, LineFit& out) {
+  if (points.size() < 12) {
+    return false;
+  }
+  LineFit first;
+  if (!fitLine(points, first)) {
+    return false;
+  }
+  std::vector<cv::Point2d> trimmed;
+  trimmed.reserve(points.size());
+  for (const auto& point : points) {
+    const double distance =
+        std::abs((point.x - first.px) * first.dy - (point.y - first.py) * first.dx);
+    if (distance <= 1.8) {
+      trimmed.push_back(point);
+    }
+  }
+  if (trimmed.size() < 8) {
+    return false;
+  }
+  return fitLine(trimmed, out);
+}
+
+bool intersectLines(const LineFit& first, const LineFit& second, cv::Point2f& out) {
+  const double cross = first.dx * second.dy - first.dy * second.dx;
+  if (std::abs(cross) < 1e-6) {
+    return false;
+  }
+  const double deltaX = second.px - first.px;
+  const double deltaY = second.py - first.py;
+  const double t = (deltaX * second.dy - deltaY * second.dx) / cross;
+  const double x = first.px + t * first.dx;
+  const double y = first.py + t * first.dy;
+  if (!std::isfinite(x) || !std::isfinite(y)) {
+    return false;
+  }
+  out = cv::Point2f(static_cast<float>(x), static_cast<float>(y));
+  return true;
+}
+
+/**
+ * Fit one line to Canny edge pixels near each side and intersect the lines.
+ * This removes pixel stair-steps from the approximated contour and makes the
+ * boundary corners sit on the real page edge.
+ */
+std::vector<cv::Point2f> refineCorners(
+    const std::vector<cv::Point2f>& corners,
+    const cv::Mat& edges) {
+  const int width = edges.cols;
+  const int height = edges.rows;
+  const int band = std::max(3, static_cast<int>(std::lround(std::min(width, height) * 0.006)));
+  std::array<LineFit, 4> lines;
+  std::array<bool, 4> hasLine = {false, false, false, false};
+  for (int edge = 0; edge < 4; ++edge) {
+    const auto& a = corners[edge];
+    const auto& b = corners[(edge + 1) % 4];
+    const double dx = static_cast<double>(b.x) - a.x;
+    const double dy = static_cast<double>(b.y) - a.y;
+    const double length = std::hypot(dx, dy);
+    if (length < 12.0) {
+      return corners;
+    }
+    const double tx = dx / length;
+    const double ty = dy / length;
+    const double nx = -ty;
+    const double ny = tx;
+    std::vector<cv::Point2d> samples;
+    const double step = std::max(2.0, length / 80.0);
+    for (double distance = length * 0.10; distance <= length * 0.90; distance += step) {
+      const double cx = a.x + tx * distance;
+      const double cy = a.y + ty * distance;
+      bool found = false;
+      for (int offset = 0; offset <= band && !found; ++offset) {
+        int signs[2] = {0, 0};
+        int signCount = 0;
+        if (offset == 0) {
+          signs[0] = 0;
+          signCount = 1;
+        } else {
+          signs[0] = offset;
+          signs[1] = -offset;
+          signCount = 2;
+        }
+        for (int s = 0; s < signCount; ++s) {
+          const int px = static_cast<int>(std::lround(cx + nx * signs[s]));
+          const int py = static_cast<int>(std::lround(cy + ny * signs[s]));
+          if (px >= 1 && px < width - 1 && py >= 1 && py < height - 1 &&
+              edges.at<uchar>(py, px) != 0) {
+            samples.emplace_back(static_cast<double>(px), static_cast<double>(py));
+            found = true;
+            break;
+          }
+        }
+      }
+    }
+    hasLine[edge] = fitLineRobust(samples, lines[edge]);
+  }
+  for (int edge = 0; edge < 4; ++edge) {
+    if (!hasLine[edge]) {
+      return corners;
+    }
+  }
+
+  std::vector<cv::Point2f> refined;
+  refined.reserve(4);
+  for (int index = 0; index < 4; ++index) {
+    cv::Point2f corner;
+    if (!intersectLines(lines[(index + 3) % 4], lines[index], corner)) {
+      return corners;
+    }
+    refined.push_back(corner);
+  }
+
+  const double maxShift = std::max(10.0, std::min(width, height) * 0.04);
+  for (int index = 0; index < 4; ++index) {
+    const double moved = pointDistance(refined[index], corners[index]);
+    if (!std::isfinite(moved) || moved > maxShift) {
+      return corners;
+    }
+  }
+  const double originalArea = polygonArea(corners);
+  const double refinedArea = polygonArea(refined);
+  if (originalArea <= 0.0 || refinedArea < originalArea * 0.70 ||
+      refinedArea > originalArea * 1.30) {
+    return corners;
+  }
+  std::vector<cv::Point2f> ordered;
+  if (!orderQuad(refined, ordered)) {
+    return corners;
+  }
+  return ordered;
+}
+
 /**
  * Phase 2 detection pipeline. Gray is the luma plane (already grayscale).
  */
 bool detectDocument(const cv::Mat& gray, DetectionResult& best) {
-  const double frameArea = static_cast<double>(gray.cols) * static_cast<double>(gray.rows);
+  const int analysisW = gray.cols;
+  const int analysisH = gray.rows;
+  const double frameArea = static_cast<double>(analysisW) * static_cast<double>(analysisH);
   if (frameArea <= 0.0) {
     return false;
   }
 
   cv::Mat blurred;
+  cv::Mat enhanced;
+  cv::Mat enhancedBlur;
+  cv::Mat edgesA;
+  cv::Mat edgesB;
+  cv::Mat softBlur;
+  cv::Mat softEdges;
   cv::Mat edges;
+  cv::Mat segBlur;
   cv::Mat edgeBand;
-  cv::Mat closed;
+  cv::Mat closedEdges;
+  cv::Mat otsu;
+  cv::Mat otsuInv;
+  cv::Mat otsuClosed;
+  cv::Mat otsuInvClosed;
+  cv::Mat adaptive;
+  cv::Mat adaptiveClosed;
   cv::Mat hierarchy;
-  std::vector<std::vector<cv::Point>> contours;
+  const cv::Mat closeKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
+  const cv::Mat openKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
+  const cv::Mat bandKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(7, 7));
 
   // 1. Grayscale is already provided by the Y plane.
-  // 2. Gaussian blur removes sensor noise before edge detection.
+  // 2. Blur for noise control and CLAHE for uneven lighting.
   cv::GaussianBlur(gray, blurred, cv::Size(5, 5), 0.0);
+  auto clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+  clahe->apply(gray, enhanced);
+  cv::GaussianBlur(enhanced, enhancedBlur, cv::Size(5, 5), 0.0);
 
-  // 3. Canny with thresholds scaled to the current scene brightness.
-  const double meanBrightness = cv::mean(blurred)[0];
-  const double lowThreshold = std::max(15.0, meanBrightness * 0.66);
-  const double highThreshold =
-      std::min(235.0, std::max(lowThreshold * 1.8, meanBrightness * 1.33));
-  cv::Canny(blurred, edges, lowThreshold, highThreshold, 3, false);
+  // 3. Two Canny passes: a balanced pass on the original blur, and a
+  //    lower-threshold pass on the CLAHE image to catch weak page borders.
+  const double meanBlur = cv::mean(blurred)[0];
+  const double lowBlur = std::max(12.0, meanBlur * 0.55);
+  const double highBlur = std::min(240.0, std::max(lowBlur * 1.8, meanBlur * 1.15));
+  cv::Canny(blurred, edgesA, lowBlur, highBlur, 3, false);
 
-  // 4. Close small gaps so a page outline becomes one contour. A wider copy of
-  //    the edges is used to score how well a quad sits on real edge pixels.
-  const cv::Mat closeKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
-  const cv::Mat bandKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
-  cv::morphologyEx(edges, closed, cv::MORPH_CLOSE, closeKernel);
+  const double meanEnhanced = cv::mean(enhancedBlur)[0];
+  const double lowEnhanced = std::max(10.0, meanEnhanced * 0.45);
+  const double highEnhanced = std::min(235.0, std::max(lowEnhanced * 1.8, meanEnhanced));
+  cv::Canny(enhancedBlur, edgesB, lowEnhanced, highEnhanced, 3, false);
+
+  cv::bitwise_or(edgesA, edgesB, edges);
+
+  // A soft pass on a heavily blurred image catches faint page borders on
+  // low-contrast surfaces without adding much background texture.
+  cv::GaussianBlur(gray, softBlur, cv::Size(9, 9), 2.0);
+  cv::Canny(softBlur, softEdges, 8.0, 24.0, 3, false);
+  cv::bitwise_or(edges, softEdges, edges);
   cv::dilate(edges, edgeBand, bandKernel);
+  cv::morphologyEx(edges, closedEdges, cv::MORPH_CLOSE, closeKernel);
 
-  // 5. Find contours and inspect the largest candidates first.
-  cv::findContours(closed, contours, hierarchy, cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
-  std::sort(contours.begin(), contours.end(), [](const auto& a, const auto& b) {
-    return cv::contourArea(a) > cv::contourArea(b);
-  });
+  // 4. Otsu segmentation in both polarities finds a bright page on a dark
+  //    desk and a dark page on a bright desk even when Canny is weak. Use a
+  //    large blur of the raw gray image so ink and print do not skew the
+  //    split between page and desk.
+  cv::GaussianBlur(gray, segBlur, cv::Size(21, 21), 0.0);
+  cv::threshold(segBlur, otsu, 0.0, 255.0, cv::THRESH_BINARY + cv::THRESH_OTSU);
+  cv::bitwise_not(otsu, otsuInv);
+  cv::morphologyEx(otsu, otsuClosed, cv::MORPH_OPEN, openKernel);
+  cv::morphologyEx(otsuClosed, otsuClosed, cv::MORPH_CLOSE, closeKernel);
+  cv::morphologyEx(otsuInv, otsuInvClosed, cv::MORPH_OPEN, openKernel);
+  cv::morphologyEx(otsuInvClosed, otsuInvClosed, cv::MORPH_CLOSE, closeKernel);
 
-  const size_t inspectCount = std::min<size_t>(contours.size(), 24);
-  const double epsilons[] = {0.015, 0.025, 0.035, 0.05};
+  // 5. A local adaptive threshold adds a candidate mask for shadows and
+  //    gradient lighting across the page.
+  cv::adaptiveThreshold(enhancedBlur, adaptive, 255.0, cv::ADAPTIVE_THRESH_GAUSSIAN_C,
+                        cv::THRESH_BINARY, 51, 2.0);
+  cv::morphologyEx(adaptive, adaptiveClosed, cv::MORPH_CLOSE, closeKernel);
+  cv::morphologyEx(adaptiveClosed, adaptiveClosed, cv::MORPH_OPEN, openKernel);
 
+  std::vector<cv::Mat> masks = {closedEdges, otsuClosed, otsuInvClosed, adaptiveClosed};
+  const double epsilons[] = {0.012, 0.02, 0.03, 0.04, 0.055, 0.075};
   bool found = false;
   double bestScore = -1.0;
 
-  for (size_t index = 0; index < inspectCount; ++index) {
-    const auto& contour = contours[index];
-    const double contourArea = cv::contourArea(contour);
-    if (contourArea <= 0.0 || contour.size() < 4) {
-      continue;
-    }
-    if (contourArea / frameArea < kMinAreaRatio * 0.8) {
-      continue;
-    }
+  for (auto& mask : masks) {
+    std::vector<std::vector<cv::Point>> contours;
+    cv::findContours(mask, contours, hierarchy, cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
+    std::sort(contours.begin(), contours.end(), [](const auto& a, const auto& b) {
+      return cv::contourArea(a) > cv::contourArea(b);
+    });
 
-    std::vector<cv::Point2f> contour2f;
-    contour2f.reserve(contour.size());
-    for (const auto& point : contour) {
-      contour2f.emplace_back(static_cast<float>(point.x), static_cast<float>(point.y));
-    }
-    const double perimeter = cv::arcLength(contour2f, true);
-    if (perimeter <= 1.0) {
-      continue;
-    }
-
-    for (const double epsilon : epsilons) {
-      std::vector<cv::Point2f> approx;
-      cv::approxPolyDP(contour2f, approx, epsilon * perimeter, true);
-      if (approx.size() < 4) {
-        break;
+    const size_t inspectCount = std::min<size_t>(contours.size(), kMaxContoursPerMask);
+    for (size_t index = 0; index < inspectCount; ++index) {
+      const auto& contour = contours[index];
+      const double contourArea = cv::contourArea(contour);
+      if (contourArea <= 0.0 || contour.size() < 4) {
+        continue;
       }
-      if (approx.size() != 4) {
+      if (contourArea / frameArea < kMinAreaRatio * 0.75) {
         continue;
       }
 
-      std::vector<cv::Point2f> ordered;
-      if (!orderQuad(approx, ordered)) {
-        continue;
+      std::vector<cv::Point2f> contour2f;
+      contour2f.reserve(contour.size());
+      for (const auto& point : contour) {
+        contour2f.emplace_back(static_cast<float>(point.x), static_cast<float>(point.y));
       }
-      const double approxArea = polygonArea(ordered);
-      if (approxArea <= 0.0) {
-        continue;
-      }
-      const double areaRatio = approxArea / frameArea;
-      if (areaRatio < kMinAreaRatio || areaRatio > kMaxAreaRatio) {
+      const double perimeter = cv::arcLength(contour2f, true);
+      if (perimeter <= 1.0) {
         continue;
       }
 
-      // A real page outline fills most of the polygon that wraps it.
-      const double quadFill = std::clamp(contourArea / approxArea, 0.0, 1.0);
-      if (quadFill < kMinQuadFill) {
-        continue;
+      for (const double epsilon : epsilons) {
+        std::vector<cv::Point2f> approx;
+        cv::approxPolyDP(contour2f, approx, epsilon * perimeter, true);
+        if (approx.size() < 4) {
+          break;
+        }
+        if (approx.size() != 4) {
+          continue;
+        }
+
+        std::vector<cv::Point2f> ordered;
+        if (!orderQuad(approx, ordered)) {
+          continue;
+        }
+        const double score = scoreQuad(ordered, contourArea, frameArea, edgeBand, blurred);
+        if (score > bestScore) {
+          bestScore = score;
+          best.corners = ordered;
+          best.confidence = score;
+          best.inlierPoints.clear();
+          found = true;
+        }
       }
-
-      // Fraction of sampled edge points that sit on a Canny edge.
-      const double edgeSupport = sampleEdgeSupport(ordered, edgeBand);
-      const double areaScore = std::clamp((areaRatio - 0.10) / 0.45, 0.0, 1.0);
-      const double confidence =
-          std::clamp(0.45 * quadFill + 0.30 * areaScore + 0.25 * edgeSupport, 0.0, 1.0);
-
-      if (confidence > bestScore) {
-        bestScore = confidence;
-        best.corners = ordered;
-        best.confidence = confidence;
-        best.inlierPoints.clear();
-        found = true;
-      }
-
-      // The first 4-point approximation for this contour is enough.
-      break;
     }
   }
-  return found;
+
+  if (!found) {
+    return false;
+  }
+  best.corners = refineCorners(best.corners, edges);
+  return true;
 }
 
 } // namespace

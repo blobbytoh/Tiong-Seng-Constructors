@@ -6,6 +6,18 @@ buildscript {
         targetSdkVersion = 37
         ndkVersion = "28.2.13676358"
         kotlinVersion = "2.3.21"
+        // Build only the Latin ML Kit text recognizer. Barcode scanning and
+        // the other language models stay out to keep the APK smaller.
+        set("react-native-vision-camera-mlkit", [
+            mlkit: [
+                textRecognition: true,
+                textRecognitionChinese: false,
+                textRecognitionDevanagari: false,
+                textRecognitionJapanese: false,
+                textRecognitionKorean: false,
+                barcodeScanning: false,
+            ]
+        ])
     }
     repositories {
         google()

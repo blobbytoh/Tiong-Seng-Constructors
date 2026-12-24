@@ -4,6 +4,7 @@ import {
   Camera,
   type CameraDevice,
   type CameraFrameOutput,
+  type CameraPhotoOutput,
   type CameraRef,
 } from 'react-native-vision-camera';
 import { STREAM_CONSTRAINTS } from './config';
@@ -12,6 +13,7 @@ interface ContinuousScannerCameraProps {
   device: CameraDevice;
   cameraRef?: Ref<CameraRef>;
   frameOutput: CameraFrameOutput;
+  photoOutput: CameraPhotoOutput;
   isActive: boolean;
   onPreviewStarted: () => void;
   onPreviewStopped: () => void;
@@ -32,6 +34,7 @@ function ContinuousScannerCameraImpl({
   device,
   cameraRef,
   frameOutput,
+  photoOutput,
   isActive,
   onPreviewStarted,
   onPreviewStopped,
@@ -41,7 +44,10 @@ function ContinuousScannerCameraImpl({
   onInterruptionStarted,
   onInterruptionEnded,
 }: ContinuousScannerCameraProps) {
-  const outputs = useMemo(() => [frameOutput], [frameOutput]);
+  const outputs = useMemo(
+    () => [frameOutput, photoOutput],
+    [frameOutput, photoOutput],
+  );
 
   return (
     <Camera

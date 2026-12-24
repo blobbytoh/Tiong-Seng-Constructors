@@ -13,10 +13,13 @@ import type { FrameStreamTelemetry } from '../camera/streamMetrics';
 import { TRACKING_TARGET_FPS } from '../document/config';
 import { getTrackingStatus } from '../document/trackingStatus';
 import type { DetectionMethod, TrackingSnapshot } from '../document/types';
+import type { DocumentOcrController } from '../ocr/useDocumentOcr';
+import { OcrPanel } from './OcrPanel';
 
 interface ScannerHudProps {
   telemetry: FrameStreamTelemetry;
   tracking: TrackingSnapshot;
+  ocr: DocumentOcrController;
   isTrackingActive: boolean;
   isStreamEnabled: boolean;
   isPausedByUser: boolean;
@@ -136,6 +139,7 @@ function formatInstruction(
 export function ScannerHud({
   telemetry,
   tracking,
+  ocr,
   isTrackingActive,
   isStreamEnabled,
   isPausedByUser,
@@ -176,7 +180,7 @@ export function ScannerHud({
             <Text style={styles.appTitle}>Delivery Scanner</Text>
           </View>
           <View style={styles.phaseBadge}>
-            <Text style={styles.phaseBadgeText}>PHASE 3 · TRACKING</Text>
+            <Text style={styles.phaseBadgeText}>PHASE 5 · AR + OCR</Text>
           </View>
         </View>
 
@@ -217,6 +221,17 @@ export function ScannerHud({
             <Text style={styles.statusDetail}>{trackingStatus.detail}</Text>
           </View>
         </View>
+
+        {ocr.phase !== 'idle' ||
+        ocr.scan !== null ||
+        (isTrackingActive && tracking.state === 'tracking') ? (
+          <OcrPanel
+            ocr={ocr}
+            trackingState={tracking.state}
+            isTrackingActive={isTrackingActive}
+            isStreamEnabled={isStreamEnabled}
+          />
+        ) : null}
       </View>
 
       <View style={styles.panel}>
@@ -317,8 +332,8 @@ export function ScannerHud({
         </Pressable>
 
         <Text style={styles.phaseNote}>
-          The OpenCV boundary updates automatically. Tracking uses optical
-          flow, homography, Kalman smoothing and periodic re-detection.
+          Skia draws the AR boundary over the live preview. OCR runs
+          automatically on a stable document and saves the image and raw text.
         </Text>
       </View>
     </View>

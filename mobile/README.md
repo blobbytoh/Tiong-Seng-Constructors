@@ -1,9 +1,10 @@
-# Delivery Scanner — Mobile (Phases 1–3)
+# Delivery Scanner — Mobile (Phases 1–5)
 
 React Native app for the AR Delivery Order Scanning System. This repository
 contains Phase 1 (continuous camera), Phase 2 (OpenCV document detection and
-automatic boundary) and Phase 3 (continuous tracking). Skia/AR polish, OCR,
-PO matching, the backend and the web dashboard are not started.
+automatic boundary), Phase 3 (continuous tracking), Phase 4 (Skia AR overlay)
+and Phase 5 (on-device OCR and structured extraction). PO matching, the
+backend, delivery confirmation and the web dashboard are not started.
 
 ## What the app does
 
@@ -14,11 +15,14 @@ PO matching, the backend and the web dashboard are not started.
 - Samples a 32 × 32 grid from the Y plane as a cheap stream-health signal.
 - Calls the local Nitro module **`@tiongseng/document-tracker`** at most 14
   times per second with the Y-plane `ArrayBuffer` (no JS copy).
-- **Phase 2 — detection:** grayscale Y plane → Gaussian blur → brightness-
-  adaptive Canny → morphology close → contours → polygon approximation →
-  convex quad → clockwise corners, confidence, rotation, aspect ratio and
-  perspective skew. The boundary appears automatically; there is no capture
-  button.
+- **Phase 2 — detection:** grayscale Y plane → downscale (1024 px max side) →
+  blur and CLAHE → two adaptive Canny passes plus a soft-edge pass for faint
+  borders → candidate masks (closed edges, Otsu bright/dark on a 21 × 21 blur,
+  adaptive threshold) → contours (top 8 per mask) → multi-epsilon polygon
+  approximation → ordered convex quad → scoring on quad fill, area, edge
+  support, median inside/outside contrast, corner angles and aspect ratio →
+  least-squares line-fit corner refinement. The boundary appears
+  automatically; there is no capture button.
 - **Phase 3 — tracking:** Lucas-Kanade optical flow with a forward-backward
   check → RANSAC homography on tracked inliers → updated corners; periodic
   re-detection (about every 900 ms) corrects drift; features are refilled or
@@ -28,15 +32,38 @@ PO matching, the backend and the web dashboard are not started.
   Kalman filter, and managed by `SEARCHING`, `TRACKING`, `REACQUIRING` and
   `LOST`. A short grace period keeps the overlay visible while confidence
   recovers, so the boundary does not flicker.
+- **Phase 4 — AR overlay:** a Skia canvas fills the whole preview. It dims the
+  area outside the page (even-odd mask), draws a glow and boundary line,
+  corner brackets, a guide frame and an animated scan band. The path is built
+  from the smoothed, preview-mapped corners on each UI snapshot, so it stays
+  attached to the physical page. Colours and HUD text show searching (blue),
+  tracking (green), reacquiring (amber), lost (red) and OCR active (cyan).
+  The camera preview and overlay stay mounted while OCR runs.
+- **Phase 5 — OCR:** when tracking is `TRACKING`, confidence is at least 0.7
+  and the pose is stable for 1.2 s, the app captures one still JPEG from the
+  same mounted camera session (`usePhotoOutput`, 16:9 FHD). The photo is
+  passed to ML Kit on-device text recognition (Latin script) off the UI
+  thread. Manual buttons allow **Read document now**, **Try OCR again** and
+  **Scan next document**. The parser reads raw OCR lines/blocks without fixed
+  templates and fills a structured JSON record: DO number, supplier, delivery
+  date, PO reference, project/location, material rows (description, codes or
+  specification, quantity, unit), remarks, receiving acknowledgements and
+  other text. Missing values stay empty; text is not invented.
+- **Local storage:** for each scan, the app saves the original JPEG,
+  `ocr-raw.json` and `extracted.json` under
+  `DocumentDir/delivery-scans/<scanId>/`. Files stay on the device; nothing is
+  uploaded.
 - **HUD:** stream status, tracking status, tracking FPS, confidence, method,
-  orientation, aspect/skew and a pause/resume control. Pausing or leaving the
-  foreground stops frames and clears the overlay without unmounting the camera.
+  orientation, aspect/skew, a pause/resume control and the OCR panel (phase,
+  status, extracted summary, warnings and actions). Pausing or leaving the
+  foreground stops frames and clears the overlay without unmounting the
+  camera.
 
-## Native module
+## Native module and dependencies
 
-The module lives in [`modules/document-tracker`](modules/document-tracker) and
-uses Nitro Modules so the synchronous OpenCV call can run inside the
-VisionCamera worklet.
+The tracker module lives in
+[`modules/document-tracker`](modules/document-tracker) and uses Nitro Modules
+so the synchronous OpenCV call can run inside the VisionCamera worklet.
 
 | Platform | Implementation | OpenCV |
 | --- | --- | --- |
@@ -45,19 +72,35 @@ VisionCamera worklet.
 
 The native side does detection, optical flow, homography, periodic
 re-detection and feature refill. The JS side does camera-point conversion,
-preview mapping, Kalman smoothing, the state machine and the HUD/overlay.
+preview mapping, Kalman smoothing, the state machine, the overlay and OCR.
 Both native implementations mirror the same constants; the interface is
 [`DocumentTracker.nitro.ts`](modules/document-tracker/src/specs/DocumentTracker.nitro.ts).
 If the spec changes, regenerate bindings from that folder with
 `../../node_modules/.bin/nitrogen`.
+
+Added for Phases 4–5:
+
+- `@shopify/react-native-skia` (overlay) with `react-native-reanimated` and
+  `react-native-worklets`.
+- `react-native-vision-camera-mlkit` (on-device ML Kit text recognition) and
+  `react-native-blob-util` (file storage).
+- ML Kit is configured selectively to keep the app smaller:
+  - Android: `react-native-vision-camera-mlkit` block in
+    [`android/build.gradle`](android/build.gradle) with
+    `textRecognition: true`, barcode off, and only the Latin script.
+  - iOS: `$VisionCameraMLKit` hash in [`ios/Podfile`](ios/Podfile) with the
+    same choices.
+
+These are native dependencies, so a JS reload is not enough: rebuild the app
+after `npm install`, and run `pod install` on iOS.
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
 | `App.tsx` | Provider and app entry. |
-| `src/screens/ScannerScreen.tsx` | Session lifecycle, permissions, app state, camera ref, tracking hook and pause intent. |
-| `src/camera/ContinuousScannerCamera.tsx` | Camera preview component only. Never unmounted per frame. |
+| `src/screens/ScannerScreen.tsx` | Session lifecycle, permissions, app state, camera ref, photo output, tracking hook, OCR hook and pause intent. |
+| `src/camera/ContinuousScannerCamera.tsx` | Camera preview component with frame and photo outputs. Never unmounted per frame. |
 | `src/camera/useContinuousFrameStream.ts` | VisionCamera output, throttled native tracker call, frame disposal and telemetry. |
 | `src/camera/frameAnalysis.ts` | Cheap Y-plane health sampling; OpenCV runs in the native module. |
 | `src/camera/streamMetrics.ts` | Pure counters and snapshot logic for stream diagnostics. |
@@ -72,18 +115,28 @@ If the spec changes, regenerate bindings from that folder with
 | `src/document/previewMapping.ts` | Normalized camera corners → preview view pixels through `CameraRef`. |
 | `src/document/trackingStatus.ts` | Pure mapping from tracking state to HUD text and tone. |
 | `src/document/useDocumentTracking.ts` | State machine, smoothing, grace-period timer and UI snapshot. |
-| `src/components/DocumentBoundaryOverlay.tsx` | Four line views and four corner markers for the boundary (no Skia yet). |
-| `src/components/ScannerHud.tsx` | Stream/tracking status cards, metrics, and pause/resume button. |
+| `src/components/DocumentBoundaryOverlay.tsx` | Skia canvas: dim mask, glow, boundary, corner brackets, guide frame and scan band. |
+| `src/components/overlayGeometry.ts` | Pure overlay path, corner-bracket and palette helpers. |
+| `src/components/OcrPanel.tsx` | OCR phase, status, extracted summary, warnings and manual actions. |
+| `src/components/ScannerHud.tsx` | Stream/tracking/OCR cards, metrics and pause/resume button. |
 | `src/components/ScannerGate.tsx` | Permission and missing-camera screens. |
+| `src/ocr/types.ts` | Structured delivery order, raw OCR and scan record types. |
+| `src/ocr/config.ts` | Auto-capture stability time, confidence, language, JPEG quality and storage folder. |
+| `src/ocr/ocrEngine.ts` | Lazy-loaded ML Kit static-image text recognition wrapper. |
+| `src/ocr/parseDeliveryOrder.ts` | Layout-independent heuristic parser from OCR lines to structured JSON. |
+| `src/ocr/scanStorage.ts` | Saves original image, raw OCR JSON and extracted JSON with blob-util. |
+| `src/ocr/ocrStatus.ts` | Pure OCR phase labels and summaries. |
+| `src/ocr/useDocumentOcr.ts` | Auto/manual capture, storage, OCR call, parsing, errors and reset. |
 | `modules/document-tracker/` | Local Nitro module: spec, generated bindings, Android Kotlin tracker, iOS C++ tracker, podspec and Gradle files. |
-| `__tests__/` | Unit tests for geometry, Kalman, state machine, observation conversion, mapping, status, stream metrics and an app smoke test. |
+| `__tests__/` | Unit tests for geometry, Kalman, state machine, observation conversion, mapping, status, stream metrics, overlay geometry, OCR status, delivery order parsing and an app smoke test. |
 
 ## Run on a phone
 
-This workspace has no Android SDK/NDK, Java, Xcode or Clang, so the native
-Android/iOS builds and camera tests were **not** run here. Prerequisites:
-Node 22.11 or newer, plus the React Native environment for Android and/or iOS.
-Use a physical phone; simulators usually have no usable rear camera.
+This workspace has no Android SDK/NDK, Java, Xcode, Clang or OpenCV headers,
+so the native Android/iOS builds, Skia rendering, ML Kit calls and camera
+tests were **not** run here. Prerequisites: Node 22.11 or newer, plus the
+React Native environment for Android and/or iOS. Use a physical phone;
+simulators usually have no usable rear camera.
 
 ```sh
 cd mobile
@@ -92,7 +145,7 @@ npm install
 # Terminal 1: Metro
 npm start
 
-# Terminal 2: Android or iOS
+# Terminal 2: Android or iOS (first build after native changes)
 npm run android
 npm run ios
 ```
@@ -109,8 +162,9 @@ cd ..
 npm run ios
 ```
 
-The first native build downloads OpenCV for the selected platform. No
-microphone permission is requested.
+The first native build downloads OpenCV and ML Kit for the selected platform.
+No microphone permission is requested. Android may need a clean rebuild
+(`cd android && ./gradlew clean`) after the new native dependencies.
 
 ## Checks
 
@@ -125,6 +179,9 @@ npx react-native bundle --platform android --dev false \
   --assets-dest /tmp/tiong-assets
 ```
 
+Last local result: typecheck, lint, 12 Jest suites (65 tests) and the Android
+and iOS Metro bundles all passed.
+
 ## What to check on the phone
 
 1. **Phase 1:** permission gate works; the status reaches **Streaming**; frame
@@ -132,22 +189,36 @@ npx react-native bundle --platform android --dev false \
    Y and contrast values; pausing, resuming and background/foreground do not
    remount the camera.
 2. **Phase 2:** point at a delivery order on a contrasting surface, filling
-   most of the frame. A green boundary appears automatically, close to the
-   paper edges, without pressing a button. Rotating the phone updates the
-   orientation value. There is no separate capture button.
+   most of the frame. A boundary appears automatically, close to the paper
+   edges, without pressing a button. Rotating the phone updates the
+   orientation value. Also try a white sheet on a light desk and a dark page
+   on a light desk.
 3. **Tracking:** move the phone gently. The boundary follows the page; the HUD
    **Method** should show **Optical flow** most of the time and **Detection**
    on the periodic re-check. **Confidence**, **Orientation** and
    **Aspect / skew** update about ten times per second. The preview remains
    smooth.
-4. **Recovery:** blur or partly cover the page. The status enters
+4. **Phase 4:** the outside of the page is dimmed; the boundary has a glow and
+   corner brackets; a scan band moves inside the page while the document is
+   being read. Colours and text change for searching, tracking, reacquiring,
+   lost and OCR active. The overlay stays aligned while the phone moves and
+   does not flicker when confidence dips briefly.
+5. **Phase 5:** hold a delivery order steady under good light. After about
+   1.2 s of stable tracking the HUD shows **Capturing** then **Reading text**,
+   then **Extracted**. Check the summary and the saved files; on a debug build
+   inspect `DocumentDir/delivery-scans/<scanId>/` for `original.jpg`,
+   `ocr-raw.json` and `extracted.json`. Tap **Read document now** to force a
+   scan, **Try OCR again** after a failure, and **Scan next document** after a
+   good scan. Try more than one supplier layout and some blur or glare.
+6. **Recovery:** blur or partly cover the page. The status enters
    **Reacquiring document** and the orange boundary remains briefly; after the
    grace period it enters **Document lost** and the boundary disappears, then
    returns to **Searching for document**. Uncover the page to lock again.
-5. **Pause/background:** the boundary and status reset; returning starts a
-   fresh search.
-6. **Missing native module:** a JS-only reload without a native rebuild shows
-   **Document tracker unavailable** in the HUD instead of crashing.
+7. **Pause/background:** the boundary, status and pending OCR reset; returning
+   starts a fresh search.
+8. **Missing native module:** a JS-only reload without a native rebuild shows
+   **Document tracker unavailable** in the HUD instead of crashing. If OCR
+   native code is missing, the OCR panel shows a read error, not a crash.
 
 ## Design decisions and limits
 
@@ -159,15 +230,31 @@ npx react-native bundle --platform android --dev false \
 - **Normalized camera coordinates:** VisionCamera camera points are opaque.
   Corners are normalized using camera-space frame bounds, smoothed in 0..1
   space, then converted back for `convertCameraPointToViewPoint`.
-- **Phase 2/3 boundary is plain React Native views:** four rotated line views
-  and corner dots. Skia and AR styling are left for Phase 4.
-- **Thresholds are a starting point:** detection area 10–96%, quad fill ≥ 0.70,
-  native minimum confidence 0.45; JS lock 0.55, stay ≥ 0.35, recover ≥ 0.45,
-  grace 700 ms. These may need tuning on real phones and lighting.
+- **Phase 2 accuracy:** the detector uses 1024 px analysis, CLAHE, three
+  Canny passes (including a soft-edge pass), bright/dark Otsu on a heavily
+  blurred image, local adaptive threshold, multiple polygon epsilons and a
+  median brightness contrast. A synthetic OpenCV harness (not shipped in the
+  app) checked 18 positive scenes and 4 negative scenes: all regular scenes
+  were found with under 0.2% mean corner error, the extreme low-contrast case
+  was found approximately (about 3% error) and no negative scene produced a
+  false detection. Real phone lighting still needs a device check.
+- **Thresholds are a starting point:** detection area 6–98.5%, quad fill
+  ≥ 0.58, edge support ≥ 0.10, minimum corner angle 35°, max aspect ratio 6,
+  minimum contrast 6, native minimum confidence 0.45; JS lock 0.55, stay
+  ≥ 0.35, recover ≥ 0.45, grace 700 ms. These may need tuning on real phones.
+- **OCR limits:** ML Kit is set to Latin script only and on-device. The
+  parser handles common English delivery order layouts (labelled fields,
+  tables and free-form material lines), but unusual layouts, handwriting,
+  stamps or other languages may be incomplete or wrong. Uncertain or missing
+  fields are left blank or listed as warnings; always check the extracted
+  data against the original image. OCR output depends on image clarity.
+- **Storage limits:** scans are saved only in the app's document folder on
+  the phone. There is no upload, database, sync or delete-all screen yet.
 - **Not compiled or device-tested here:** Android/iOS native builds, OpenCV
-  loading, actual detection/tracking quality, preview alignment and thermal
-  behaviour remain unverified. The checks here cover TypeScript, lint, Jest
-  unit tests and the Metro bundle.
-- **Not implemented:** Skia/AR overlay polish, OCR, invoice parsing, backend,
-  PostgreSQL, PO matching, delivery confirmation, offline sync and the React
-  web dashboard. They belong to later phases.
+  loading, Skia overlay appearance, ML Kit runtime, storage writes, actual
+  detection/tracking quality, preview alignment and thermal behaviour remain
+  unverified. The checks here cover TypeScript, lint, Jest unit tests, the
+  Metro bundles and a synthetic Python/OpenCV check of the detector logic.
+- **Not implemented:** PO matching, invoice parsing, backend, PostgreSQL,
+  delivery confirmation, offline sync and the React web dashboard. They
+  belong to later phases.

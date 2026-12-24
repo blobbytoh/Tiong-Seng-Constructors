@@ -1,17 +1,20 @@
 # Tiong Seng Constructors — AR Delivery Order Scanning System
 
-The mobile application is being built phase by phase. Phases 1 to 3 are in
+The mobile application is built phase by phase. Phases 1 to 5 are in
 [`mobile/`](mobile/): a continuous camera preview, OpenCV document detection
-with an automatic boundary, and continuous document tracking.
+with an automatic boundary, continuous document tracking, a Skia AR overlay,
+and on-device OCR with structured delivery order data.
 
 ## Current status
 
 | Area | Status |
 | --- | --- |
 | Phase 1 — continuous camera stream | Implemented in [`mobile/`](mobile/) |
-| Phase 2 — OpenCV document detection and boundary | Implemented; native build and phone test not run here |
+| Phase 2 — OpenCV document detection and boundary | Implemented; accuracy improved and checked with a synthetic OpenCV harness; phone test not run here |
 | Phase 3 — optical-flow tracking, homography, Kalman, re-detection | Implemented; native build and phone test not run here |
-| Phase 4 — Skia AR overlay, OCR and later work | Not started |
+| Phase 4 — Skia AR overlay and scanning feedback | Implemented; native build and phone test not run here |
+| Phase 5 — on-device OCR, parsing and local storage | Implemented; native build and phone test not run here |
+| Phase 6+ — PO matching, backend, dashboard, delivery confirmation | Not started |
 | FastAPI backend and PostgreSQL | Not present in this repository |
 | React web dashboard | Not present in this repository |
 
@@ -34,5 +37,5 @@ npm run android
 npm run ios
 ```
 
-The code stops after Phase 3. Skia/AR overlay polish, OCR, backend, PO
-matching, delivery confirmation and the web dashboard are not included.
+The code stops after Phase 5. PO matching, the backend, delivery confirmation,
+offline sync and the web dashboard are not included.

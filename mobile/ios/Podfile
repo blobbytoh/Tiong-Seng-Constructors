@@ -8,6 +8,16 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+# Build only the Latin ML Kit text recognizer.
+$VisionCameraMLKit = {
+  'textRecognition' => true,
+  'textRecognitionChinese' => false,
+  'textRecognitionDevanagari' => false,
+  'textRecognitionJapanese' => false,
+  'textRecognitionKorean' => false,
+  'barcodeScanning' => false,
+}
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green

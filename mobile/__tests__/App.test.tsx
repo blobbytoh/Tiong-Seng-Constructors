@@ -14,6 +14,7 @@ jest.mock('react-native-vision-camera', () => {
       }),
     CommonResolutions: {
       HD_16_9: { width: 720, height: 1280 },
+      FHD_16_9: { width: 1080, height: 1920 },
     },
     useCameraDevice: () => ({ id: 'back-camera' }),
     useCameraPermission: () => ({
@@ -23,6 +24,28 @@ jest.mock('react-native-vision-camera', () => {
       requestPermission: () => Promise.resolve(true),
     }),
     useFrameOutput: () => ({ id: 'frame-output' }),
+    usePhotoOutput: () => ({
+      id: 'photo-output',
+      capturePhotoToFile: jest.fn(() =>
+        Promise.reject(new Error('Photo capture is not used in this test.')),
+      ),
+    }),
+  };
+});
+
+jest.mock('@shopify/react-native-skia', () => {
+  const ReactLib = require('react');
+  const { View: MockView } = require('react-native');
+  const PassThrough = ({ children }: { children?: React.ReactNode }) =>
+    ReactLib.createElement(ReactLib.Fragment, null, children);
+
+  return {
+    Canvas: ({ children }: { children?: React.ReactNode }) =>
+      ReactLib.createElement(MockView, { testID: 'skia-canvas' }, children),
+    Path: PassThrough,
+    Circle: PassThrough,
+    RoundedRect: PassThrough,
+    DashPathEffect: PassThrough,
   };
 });
 

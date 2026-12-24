@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 import {
+  CommonResolutions,
   useCameraDevice,
   useCameraPermission,
+  usePhotoOutput,
   type CameraRef,
 } from 'react-native-vision-camera';
 import { ContinuousScannerCamera } from '../camera/ContinuousScannerCamera';
@@ -12,6 +14,8 @@ import { ScannerGate } from '../components/ScannerGate';
 import { ScannerHud } from '../components/ScannerHud';
 import { mapTrackingToView } from '../document/previewMapping';
 import { useDocumentTracking } from '../document/useDocumentTracking';
+import { OCR_PHOTO_QUALITY } from '../ocr/config';
+import { useDocumentOcr } from '../ocr/useDocumentOcr';
 
 /**
  * The whole scanning session lives on this screen.
@@ -42,6 +46,22 @@ export function ScannerScreen() {
     tracking.tracker,
     tracking.handleObservation,
   );
+  // Still-image output for OCR. It shares the same mounted camera session as
+  // the live frame stream, so OCR never stops the preview or tracking.
+  const photoOutput = usePhotoOutput({
+    targetResolution: CommonResolutions.FHD_16_9,
+    containerFormat: 'jpeg',
+    quality: OCR_PHOTO_QUALITY,
+    qualityPrioritization: 'balanced',
+  });
+  const ocr = useDocumentOcr(
+    isStreamEnabled,
+    tracking.snapshot.state,
+    tracking.snapshot.confidence,
+    photoOutput,
+  );
+  const isOcrActive =
+    ocr.phase === 'capturing' || ocr.phase === 'recognizing';
 
   // Four corner conversions are cheap; recomputing each render also covers
   // the moment when the preview becomes live after the first camera start.
@@ -126,6 +146,7 @@ export function ScannerScreen() {
         device={device}
         cameraRef={cameraRef}
         frameOutput={frameOutput}
+        photoOutput={photoOutput}
         isActive={isStreamEnabled}
         onPreviewStarted={handlePreviewStarted}
         onPreviewStopped={handlePreviewStopped}
@@ -139,11 +160,13 @@ export function ScannerScreen() {
       <DocumentBoundaryOverlay
         quad={viewQuad}
         state={tracking.snapshot.state}
+        isOcrActive={isOcrActive}
       />
 
       <ScannerHud
         telemetry={telemetry}
         tracking={tracking.snapshot}
+        ocr={ocr}
         isTrackingActive={isTrackingActive}
         isStreamEnabled={isStreamEnabled}
         isPausedByUser={isPausedByUser}
