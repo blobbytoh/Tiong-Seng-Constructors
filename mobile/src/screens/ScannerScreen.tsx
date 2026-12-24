@@ -1,0 +1,138 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, StyleSheet, View } from 'react-native';
+import {
+  useCameraDevice,
+  useCameraPermission,
+} from 'react-native-vision-camera';
+import { ContinuousScannerCamera } from '../camera/ContinuousScannerCamera';
+import { useContinuousFrameStream } from '../camera/useContinuousFrameStream';
+import { ScannerGate } from '../components/ScannerGate';
+import { ScannerHud } from '../components/ScannerHud';
+
+/**
+ * The whole scanning session lives on this screen.
+ *
+ * The screen controls only session intent (foreground, permission, user
+ * pause). It does not run CV code and it never unmounts the camera when a
+ * frame arrives or processing is slow.
+ */
+export function ScannerScreen() {
+  const { hasPermission, canRequestPermission, requestPermission } =
+    useCameraPermission();
+  const device = useCameraDevice('back');
+
+  const [appState, setAppState] = useState(AppState.currentState);
+  const [isPausedByUser, setIsPausedByUser] = useState(false);
+  const [isPreviewLive, setIsPreviewLive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [interruption, setInterruption] = useState<string | null>(null);
+
+  const isForeground = appState === 'active';
+  const isStreamEnabled =
+    hasPermission && device != null && isForeground && !isPausedByUser;
+
+  const { frameOutput, telemetry } = useContinuousFrameStream(isStreamEnabled);
+
+  // The OS camera is released in the background and reopened on return.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', setAppState);
+    return () => subscription.remove();
+  }, []);
+
+  // Ask once on first launch. A denial moves the UI to the settings gate.
+  const didAutoRequestRef = useRef(false);
+  useEffect(() => {
+    if (!canRequestPermission || didAutoRequestRef.current) {
+      return;
+    }
+    didAutoRequestRef.current = true;
+    requestPermission().catch(() => undefined);
+  }, [canRequestPermission, requestPermission]);
+
+  const handleRequestPermission = useCallback(() => {
+    requestPermission().catch(() => undefined);
+  }, [requestPermission]);
+
+  const handleOpenSettings = useCallback(() => {
+    Linking.openSettings().catch(() => undefined);
+  }, []);
+
+  const handlePreviewStarted = useCallback(() => {
+    setIsPreviewLive(true);
+    setCameraError(null);
+  }, []);
+
+  const handlePreviewStopped = useCallback(() => {
+    setIsPreviewLive(false);
+  }, []);
+
+  const handleSessionStarted = useCallback(() => {
+    setCameraError(null);
+    setInterruption(null);
+  }, []);
+
+  const handleSessionStopped = useCallback(() => {
+    setIsPreviewLive(false);
+  }, []);
+
+  const handleCameraError = useCallback((error: Error) => {
+    setCameraError(error.message || 'The camera stopped unexpectedly.');
+  }, []);
+
+  const handleInterruptionStarted = useCallback((reason: string) => {
+    setInterruption(reason);
+  }, []);
+
+  const handleInterruptionEnded = useCallback(() => {
+    setInterruption(null);
+  }, []);
+
+  const handleTogglePaused = useCallback(() => {
+    setIsPausedByUser(paused => !paused);
+  }, []);
+
+  if (!hasPermission || device == null) {
+    return (
+      <ScannerGate
+        hasPermission={hasPermission}
+        canRequestPermission={canRequestPermission}
+        onRequestPermission={handleRequestPermission}
+        onOpenSettings={handleOpenSettings}
+      />
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <ContinuousScannerCamera
+        device={device}
+        frameOutput={frameOutput}
+        isActive={isStreamEnabled}
+        onPreviewStarted={handlePreviewStarted}
+        onPreviewStopped={handlePreviewStopped}
+        onStarted={handleSessionStarted}
+        onStopped={handleSessionStopped}
+        onError={handleCameraError}
+        onInterruptionStarted={handleInterruptionStarted}
+        onInterruptionEnded={handleInterruptionEnded}
+      />
+
+      <ScannerHud
+        telemetry={telemetry}
+        isStreamEnabled={isStreamEnabled}
+        isPausedByUser={isPausedByUser}
+        isPreviewLive={isPreviewLive}
+        cameraError={cameraError}
+        interruption={interruption}
+        onTogglePaused={handleTogglePaused}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    backgroundColor: '#03120f',
+    flex: 1,
+  },
+});
