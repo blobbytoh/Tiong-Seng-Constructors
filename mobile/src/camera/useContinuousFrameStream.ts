@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DocumentTracker } from '@tiongseng/document-tracker';
 import {
-  useAsyncRunner,
   useFrameOutput,
   type CameraFrameOutput,
   type Frame,
@@ -28,7 +27,6 @@ import {
   recordPipelineDrop,
   recordProcessedFrame,
   recordProcessingError,
-  recordRunnerBusy,
   type FrameStreamTelemetry,
   type ProcessedFrameSample,
   type StreamCounters,
@@ -43,20 +41,21 @@ export interface ContinuousFrameStream {
  * Owns the continuous VisionCamera frame output.
  *
  * Threading:
- * - Camera thread: `onFrame` only checks the session flag and hands the frame
- *   to the AsyncRunner. It never reads pixels or computes statistics here.
- * - AsyncRunner thread: luma sampling runs here, and the native OpenCV tracker
- *   is called at most every TRACKING_INTERVAL_MS. The frame is always disposed
- *   in `finally`, including when analysis throws.
+ * - Frame output worklet: `onFrame` reads the luma grid. The native OpenCV
+ *   tracker is called at most every TRACKING_INTERVAL_MS. The frame is always
+ *   disposed in `finally`, including when analysis throws.
  * - React Native thread: metrics are accumulated in refs and published to
  *   state at most every 250 ms, so frame callbacks do not drive UI re-renders.
+ *
+ * Work stays in the frame output worklet itself. A nested AsyncRunner worklet
+ * cannot call the React callbacks with `scheduleOnRN`, because those remote
+ * functions are not callable in a second worklet runtime.
  */
 export function useContinuousFrameStream(
   enabled: boolean,
   documentTracker: DocumentTracker | null = null,
   onDocumentObservation?: (observation: DocumentObservation) => void,
 ): ContinuousFrameStream {
-  const asyncRunner = useAsyncRunner();
   const lastTrackingAt = useMemo(() => createSynchronizable(0), []);
 
   const enabledRef = useRef(enabled);
@@ -113,11 +112,6 @@ export function useContinuousFrameStream(
     },
     [maybePublish, onDocumentObservation],
   );
-
-  const handleRunnerBusy = useCallback(() => {
-    recordRunnerBusy(countersRef.current);
-    maybePublish();
-  }, [maybePublish]);
 
   const handleProcessingError = useCallback(
     (message: string) => {
@@ -183,69 +177,57 @@ export function useContinuousFrameStream(
       }
 
       const acceptedAt = Date.now();
-      const accepted = asyncRunner.runAsync(() => {
-        'worklet';
+      try {
+        const analysis = analyseFrame(frame, LUMA_GRID_SIZE);
+        let observation: DocumentObservation | null = null;
 
-        try {
-          const analysis = analyseFrame(frame, LUMA_GRID_SIZE);
-          let observation: DocumentObservation | null = null;
-
-          if (documentTracker != null) {
-            const trackingNow = Date.now();
-            if (
-              trackingNow - lastTrackingAt.getBlocking() >=
-              TRACKING_INTERVAL_MS
-            ) {
-              lastTrackingAt.setBlocking(trackingNow);
-              const lumaPlane = readLumaPlane(frame);
-              if (lumaPlane != null) {
-                const nativeResult = documentTracker.processFrame(
-                  lumaPlane.buffer,
-                  lumaPlane.width,
-                  lumaPlane.height,
-                  lumaPlane.bytesPerRow,
-                  trackingNow,
-                );
-                observation = buildDocumentObservation(
-                  frame,
-                  nativeResult,
-                  trackingNow,
-                );
-              }
+        if (documentTracker != null) {
+          const trackingNow = Date.now();
+          if (
+            trackingNow - lastTrackingAt.getBlocking() >=
+            TRACKING_INTERVAL_MS
+          ) {
+            lastTrackingAt.setBlocking(trackingNow);
+            const lumaPlane = readLumaPlane(frame);
+            if (lumaPlane != null) {
+              const nativeResult = documentTracker.processFrame(
+                lumaPlane.buffer,
+                lumaPlane.width,
+                lumaPlane.height,
+                lumaPlane.bytesPerRow,
+                trackingNow,
+              );
+              observation = buildDocumentObservation(
+                frame,
+                nativeResult,
+                trackingNow,
+              );
             }
           }
-
-          scheduleOnRN(handleProcessed, {
-            width: analysis.width,
-            height: analysis.height,
-            pixelFormat: analysis.pixelFormat,
-            orientation: analysis.orientation,
-            isMirrored: analysis.isMirrored,
-            luma: analysis.luma,
-            processingMs: Date.now() - acceptedAt,
-            observation,
-          });
-        } catch (error) {
-          scheduleOnRN(handleProcessingError, String(error));
-        } finally {
-          // Mandatory: an undisposed frame stalls the camera pipeline.
-          frame.dispose();
         }
-      });
 
-      if (!accepted) {
-        // The async runner still has work. Drop this frame, keep the preview live.
+        scheduleOnRN(handleProcessed, {
+          width: analysis.width,
+          height: analysis.height,
+          pixelFormat: analysis.pixelFormat,
+          orientation: analysis.orientation,
+          isMirrored: analysis.isMirrored,
+          luma: analysis.luma,
+          processingMs: Date.now() - acceptedAt,
+          observation,
+        });
+      } catch (error) {
+        scheduleOnRN(handleProcessingError, String(error));
+      } finally {
+        // Mandatory: an undisposed frame stalls the camera pipeline.
         frame.dispose();
-        scheduleOnRN(handleRunnerBusy);
       }
     },
     [
-      asyncRunner,
       documentTracker,
       enabled,
       handleProcessed,
       handleProcessingError,
-      handleRunnerBusy,
       lastTrackingAt,
     ],
   );

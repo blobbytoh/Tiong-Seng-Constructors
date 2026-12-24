@@ -11,7 +11,8 @@ export interface NativeDocumentTrackerInit {
  *
  * If the native module is missing (for example, a JS-only reload after adding
  * native dependencies), the camera stream still runs and the HUD reports the
- * problem instead of crashing.
+ * problem instead of crashing. A full native rebuild is needed after native
+ * code or dependencies change.
  */
 export function createNativeDocumentTracker(): NativeDocumentTrackerInit {
   try {

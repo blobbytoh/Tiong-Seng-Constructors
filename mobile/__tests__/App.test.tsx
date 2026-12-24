@@ -15,7 +15,6 @@ jest.mock('react-native-vision-camera', () => {
     CommonResolutions: {
       HD_16_9: { width: 720, height: 1280 },
     },
-    useAsyncRunner: () => ({ runAsync: () => true }),
     useCameraDevice: () => ({ id: 'back-camera' }),
     useCameraPermission: () => ({
       hasPermission: true,

@@ -9,8 +9,8 @@ PO matching, the backend and the web dashboard are not started.
 
 - Requests camera permission and keeps one rear-camera preview mounted for the
   whole session.
-- Streams YUV frames through a VisionCamera v5 `FrameOutput` on a separate
-  worklet `AsyncRunner`, so the preview and UI thread never wait for analysis.
+- Streams YUV frames through a VisionCamera v5 `FrameOutput` on its own
+  worklet thread, so the preview and UI thread do not wait for analysis.
 - Samples a 32 × 32 grid from the Y plane as a cheap stream-health signal.
 - Calls the local Nitro module **`@tiongseng/document-tracker`** at most 14
   times per second with the Y-plane `ArrayBuffer` (no JS copy).
@@ -58,7 +58,7 @@ If the spec changes, regenerate bindings from that folder with
 | `App.tsx` | Provider and app entry. |
 | `src/screens/ScannerScreen.tsx` | Session lifecycle, permissions, app state, camera ref, tracking hook and pause intent. |
 | `src/camera/ContinuousScannerCamera.tsx` | Camera preview component only. Never unmounted per frame. |
-| `src/camera/useContinuousFrameStream.ts` | VisionCamera output, AsyncRunner hand-off, throttled native tracker call, frame disposal and telemetry. |
+| `src/camera/useContinuousFrameStream.ts` | VisionCamera output, throttled native tracker call, frame disposal and telemetry. |
 | `src/camera/frameAnalysis.ts` | Cheap Y-plane health sampling; OpenCV runs in the native module. |
 | `src/camera/streamMetrics.ts` | Pure counters and snapshot logic for stream diagnostics. |
 | `src/camera/scannerStatus.ts` | Pure mapping from camera/stream state to a status message. |
@@ -152,8 +152,10 @@ npx react-native bundle --platform android --dev false \
 ## Design decisions and limits
 
 - **VisionCamera 5.2.5 Worklets + Nitro:** the Y-plane buffer goes straight to
-  the synchronous native call on the async runner thread; the JS runtime does
-  not block the preview or UI.
+  the synchronous native call in the frame output worklet; the JS runtime
+  does not block the preview or UI. The worklet does not use a nested
+  `AsyncRunner`, because React callbacks passed with `scheduleOnRN` are not
+  callable across a second worklet runtime.
 - **Normalized camera coordinates:** VisionCamera camera points are opaque.
   Corners are normalized using camera-space frame bounds, smoothed in 0..1
   space, then converted back for `convertCameraPointToViewPoint`.
