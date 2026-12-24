@@ -1,0 +1,28 @@
+{
+  "name": "@tiongseng/document-tracker",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Native OpenCV document detection and tracking for Delivery Scanner.",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src",
+    "react-native.config.js",
+    "nitrogen",
+    "cpp",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/gradle.properties",
+    "android/fix-prefab.gradle",
+    "android/src",
+    "*.podspec",
+    "nitro.json"
+  ],
+  "scripts": {
+    "specs": "nitrogen"
+  },
+  "peerDependencies": {
+    "react-native-nitro-modules": "*"
+  }
+}

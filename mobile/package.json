@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tiongseng/document-tracker": "file:modules/document-tracker",
     "react": "19.3.0",
     "react-native": "0.89.1",
     "react-native-nitro-image": "^0.15.2",
@@ -37,6 +38,7 @@
     "@types/react-test-renderer": "^19.1.0",
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
+    "nitrogen": "^0.37.2",
     "prettier": "2.8.8",
     "react-test-renderer": "19.3.0",
     "typescript": "^6.0.3"

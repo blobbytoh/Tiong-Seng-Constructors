@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { DocumentTracker } from '@tiongseng/document-tracker';
 import {
   useAsyncRunner,
   useFrameOutput,
@@ -6,7 +7,13 @@ import {
   type Frame,
   type FrameDroppedReason,
 } from 'react-native-vision-camera';
-import { scheduleOnRN } from 'react-native-worklets';
+import { createSynchronizable, scheduleOnRN } from 'react-native-worklets';
+import { TRACKING_INTERVAL_MS } from '../document/config';
+import {
+  buildDocumentObservation,
+  readLumaPlane,
+} from '../document/frameObservation';
+import type { DocumentObservation } from '../document/types';
 import {
   LUMA_GRID_SIZE,
   METRICS_INTERVAL_MS,
@@ -38,15 +45,19 @@ export interface ContinuousFrameStream {
  * Threading:
  * - Camera thread: `onFrame` only checks the session flag and hands the frame
  *   to the AsyncRunner. It never reads pixels or computes statistics here.
- * - AsyncRunner thread: luma sampling runs here. The frame is always disposed
+ * - AsyncRunner thread: luma sampling runs here, and the native OpenCV tracker
+ *   is called at most every TRACKING_INTERVAL_MS. The frame is always disposed
  *   in `finally`, including when analysis throws.
  * - React Native thread: metrics are accumulated in refs and published to
  *   state at most every 250 ms, so frame callbacks do not drive UI re-renders.
  */
 export function useContinuousFrameStream(
   enabled: boolean,
+  documentTracker: DocumentTracker | null = null,
+  onDocumentObservation?: (observation: DocumentObservation) => void,
 ): ContinuousFrameStream {
   const asyncRunner = useAsyncRunner();
+  const lastTrackingAt = useMemo(() => createSynchronizable(0), []);
 
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
@@ -93,8 +104,14 @@ export function useContinuousFrameStream(
       const counters = countersRef.current;
       recordProcessedFrame(counters, sample, Date.now());
       maybePublish(counters.processedFrames === 1);
+      if (
+        sample.observation != null &&
+        onDocumentObservation != null
+      ) {
+        onDocumentObservation(sample.observation);
+      }
     },
-    [maybePublish],
+    [maybePublish, onDocumentObservation],
   );
 
   const handleRunnerBusy = useCallback(() => {
@@ -135,7 +152,10 @@ export function useContinuousFrameStream(
         STREAM_STALLED_AFTER_MS,
       ),
     );
-  }, [enabled]);
+    // A new scanning session starts with clean native tracking state too.
+    documentTracker?.reset();
+    lastTrackingAt.setBlocking(0);
+  }, [enabled, documentTracker, lastTrackingAt]);
 
   // Keep the UI honest when frames stop arriving completely.
   useEffect(() => {
@@ -168,6 +188,33 @@ export function useContinuousFrameStream(
 
         try {
           const analysis = analyseFrame(frame, LUMA_GRID_SIZE);
+          let observation: DocumentObservation | null = null;
+
+          if (documentTracker != null) {
+            const trackingNow = Date.now();
+            if (
+              trackingNow - lastTrackingAt.getBlocking() >=
+              TRACKING_INTERVAL_MS
+            ) {
+              lastTrackingAt.setBlocking(trackingNow);
+              const lumaPlane = readLumaPlane(frame);
+              if (lumaPlane != null) {
+                const nativeResult = documentTracker.processFrame(
+                  lumaPlane.buffer,
+                  lumaPlane.width,
+                  lumaPlane.height,
+                  lumaPlane.bytesPerRow,
+                  trackingNow,
+                );
+                observation = buildDocumentObservation(
+                  frame,
+                  nativeResult,
+                  trackingNow,
+                );
+              }
+            }
+          }
+
           scheduleOnRN(handleProcessed, {
             width: analysis.width,
             height: analysis.height,
@@ -176,6 +223,7 @@ export function useContinuousFrameStream(
             isMirrored: analysis.isMirrored,
             luma: analysis.luma,
             processingMs: Date.now() - acceptedAt,
+            observation,
           });
         } catch (error) {
           scheduleOnRN(handleProcessingError, String(error));
@@ -193,10 +241,12 @@ export function useContinuousFrameStream(
     },
     [
       asyncRunner,
+      documentTracker,
       enabled,
       handleProcessed,
       handleProcessingError,
       handleRunnerBusy,
+      lastTrackingAt,
     ],
   );
 

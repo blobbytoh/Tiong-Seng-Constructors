@@ -3,11 +3,15 @@ import { AppState, Linking, StyleSheet, View } from 'react-native';
 import {
   useCameraDevice,
   useCameraPermission,
+  type CameraRef,
 } from 'react-native-vision-camera';
 import { ContinuousScannerCamera } from '../camera/ContinuousScannerCamera';
 import { useContinuousFrameStream } from '../camera/useContinuousFrameStream';
+import { DocumentBoundaryOverlay } from '../components/DocumentBoundaryOverlay';
 import { ScannerGate } from '../components/ScannerGate';
 import { ScannerHud } from '../components/ScannerHud';
+import { mapTrackingToView } from '../document/previewMapping';
+import { useDocumentTracking } from '../document/useDocumentTracking';
 
 /**
  * The whole scanning session lives on this screen.
@@ -26,12 +30,26 @@ export function ScannerScreen() {
   const [isPreviewLive, setIsPreviewLive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [interruption, setInterruption] = useState<string | null>(null);
+  const cameraRef = useRef<CameraRef>(null);
 
   const isForeground = appState === 'active';
   const isStreamEnabled =
     hasPermission && device != null && isForeground && !isPausedByUser;
 
-  const { frameOutput, telemetry } = useContinuousFrameStream(isStreamEnabled);
+  const tracking = useDocumentTracking(isStreamEnabled);
+  const { frameOutput, telemetry } = useContinuousFrameStream(
+    isStreamEnabled,
+    tracking.tracker,
+    tracking.handleObservation,
+  );
+
+  // Four corner conversions are cheap; recomputing each render also covers
+  // the moment when the preview becomes live after the first camera start.
+  const viewQuad = isPreviewLive
+    ? mapTrackingToView(tracking.snapshot, cameraRef.current)
+    : null;
+  const isTrackingActive =
+    isStreamEnabled && isPreviewLive && telemetry.phase === 'streaming';
 
   // The OS camera is released in the background and reopened on return.
   useEffect(() => {
@@ -106,6 +124,7 @@ export function ScannerScreen() {
     <View style={styles.root}>
       <ContinuousScannerCamera
         device={device}
+        cameraRef={cameraRef}
         frameOutput={frameOutput}
         isActive={isStreamEnabled}
         onPreviewStarted={handlePreviewStarted}
@@ -117,8 +136,15 @@ export function ScannerScreen() {
         onInterruptionEnded={handleInterruptionEnded}
       />
 
+      <DocumentBoundaryOverlay
+        quad={viewQuad}
+        state={tracking.snapshot.state}
+      />
+
       <ScannerHud
         telemetry={telemetry}
+        tracking={tracking.snapshot}
+        isTrackingActive={isTrackingActive}
         isStreamEnabled={isStreamEnabled}
         isPausedByUser={isPausedByUser}
         isPreviewLive={isPreviewLive}

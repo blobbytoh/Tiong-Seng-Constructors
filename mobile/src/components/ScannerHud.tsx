@@ -10,9 +10,14 @@ import {
   type ScannerTone,
 } from '../camera/scannerStatus';
 import type { FrameStreamTelemetry } from '../camera/streamMetrics';
+import { TRACKING_TARGET_FPS } from '../document/config';
+import { getTrackingStatus } from '../document/trackingStatus';
+import type { DetectionMethod, TrackingSnapshot } from '../document/types';
 
 interface ScannerHudProps {
   telemetry: FrameStreamTelemetry;
+  tracking: TrackingSnapshot;
+  isTrackingActive: boolean;
   isStreamEnabled: boolean;
   isPausedByUser: boolean;
   isPreviewLive: boolean;
@@ -63,8 +68,75 @@ function formatSample(telemetry: FrameStreamTelemetry): string {
   return 'Frame sample: waiting for first frame';
 }
 
+const METHOD_LABELS: Record<DetectionMethod, string> = {
+  detection: 'Detection',
+  'optical-flow': 'Optical flow',
+  none: '—',
+};
+
+function formatTrackingFps(
+  tracking: TrackingSnapshot,
+  isTrackingActive: boolean,
+): string {
+  if (!isTrackingActive) {
+    return '—';
+  }
+  return `${tracking.trackingFps.toFixed(1)} fps`;
+}
+
+function formatConfidence(tracking: TrackingSnapshot): string {
+  if (tracking.corners === null) {
+    return '—';
+  }
+  return `${(tracking.confidence * 100).toFixed(0)}%`;
+}
+
+function formatMethod(tracking: TrackingSnapshot): string {
+  if (tracking.corners === null) {
+    return '—';
+  }
+  return METHOD_LABELS[tracking.method];
+}
+
+function formatRotation(tracking: TrackingSnapshot): string {
+  if (tracking.corners === null) {
+    return '—';
+  }
+  return `${tracking.rotationDeg.toFixed(0)}°`;
+}
+
+function formatAspectSkew(tracking: TrackingSnapshot): string {
+  if (tracking.corners === null) {
+    return '—';
+  }
+  return `${tracking.aspectRatio.toFixed(2)} / ${tracking.perspectiveSkew.toFixed(
+    2,
+  )}`;
+}
+
+function formatInstruction(
+  tracking: TrackingSnapshot,
+  isTrackingActive: boolean,
+): string {
+  if (!isTrackingActive) {
+    return 'Point the camera at a delivery order. Keep the phone steady.';
+  }
+  switch (tracking.state) {
+    case 'searching':
+      return 'Point the camera at a delivery order. Fill most of the frame.';
+    case 'tracking':
+      return 'Document locked. Keep the phone steady.';
+    case 'reacquiring':
+      return 'Hold steady. Reacquiring the document.';
+    case 'lost':
+      return 'Bring the delivery order back into view.';
+  }
+}
+
 export function ScannerHud({
   telemetry,
+  tracking,
+  isTrackingActive,
   isStreamEnabled,
   isPausedByUser,
   isPreviewLive,
@@ -81,6 +153,7 @@ export function ScannerHud({
     cameraError,
     interruption,
   });
+  const trackingStatus = getTrackingStatus(tracking, isTrackingActive);
 
   const isLive = telemetry.phase === 'streaming';
   const droppedAndSkipped =
@@ -103,7 +176,7 @@ export function ScannerHud({
             <Text style={styles.appTitle}>Delivery Scanner</Text>
           </View>
           <View style={styles.phaseBadge}>
-            <Text style={styles.phaseBadgeText}>PHASE 1 · CAMERA</Text>
+            <Text style={styles.phaseBadgeText}>PHASE 3 · TRACKING</Text>
           </View>
         </View>
 
@@ -125,11 +198,30 @@ export function ScannerHud({
             <Text style={styles.statusDetail}>{status.detail}</Text>
           </View>
         </View>
+
+        <View style={styles.statusCard} accessibilityLiveRegion="polite">
+          <View
+            style={[
+              styles.statusDot,
+              { backgroundColor: TONE_COLORS[trackingStatus.tone] },
+            ]}
+          />
+          <View style={styles.statusCopy}>
+            <Text
+              style={[
+                styles.statusTitle,
+                { color: TONE_TEXT_COLORS[trackingStatus.tone] },
+              ]}>
+              {trackingStatus.title}
+            </Text>
+            <Text style={styles.statusDetail}>{trackingStatus.detail}</Text>
+          </View>
+        </View>
       </View>
 
       <View style={styles.panel}>
         <Text style={styles.instruction}>
-          Point the camera at a delivery order. Keep the phone steady.
+          {formatInstruction(tracking, isTrackingActive)}
         </Text>
 
         <View style={styles.metricsHeader}>
@@ -169,8 +261,46 @@ export function ScannerHud({
 
         <Text style={styles.targetText}>
           Target {STREAM_TARGET_RESOLUTION.width} ×{' '}
-          {STREAM_TARGET_RESOLUTION.height} · {STREAM_TARGET_FPS} fps · YUV
+          {STREAM_TARGET_RESOLUTION.height} · {STREAM_TARGET_FPS} fps · YUV ·
+          CV {TRACKING_TARGET_FPS} fps
         </Text>
+
+        <View style={[styles.metricsHeader, styles.trackingHeader]}>
+          <Text style={styles.sectionLabel}>DOCUMENT TRACKING</Text>
+          <Text
+            style={[
+              styles.fps,
+              (!isTrackingActive || tracking.corners === null) &&
+                styles.fpsIdle,
+            ]}>
+            {formatTrackingFps(tracking, isTrackingActive)}
+          </Text>
+        </View>
+
+        <View style={styles.metricsGrid}>
+          <View style={styles.metricCell}>
+            <Text style={styles.metricLabel}>Confidence</Text>
+            <Text style={styles.metricValue}>
+              {formatConfidence(tracking)}
+            </Text>
+          </View>
+          <View style={styles.metricCell}>
+            <Text style={styles.metricLabel}>Method</Text>
+            <Text style={styles.metricValue}>{formatMethod(tracking)}</Text>
+          </View>
+          <View style={styles.metricCell}>
+            <Text style={styles.metricLabel}>Orientation</Text>
+            <Text style={styles.metricValue}>
+              {formatRotation(tracking)}
+            </Text>
+          </View>
+          <View style={styles.metricCell}>
+            <Text style={styles.metricLabel}>Aspect / skew</Text>
+            <Text style={styles.metricValue}>
+              {formatAspectSkew(tracking)}
+            </Text>
+          </View>
+        </View>
 
         <Pressable
           accessibilityRole="button"
@@ -187,8 +317,8 @@ export function ScannerHud({
         </Pressable>
 
         <Text style={styles.phaseNote}>
-          Document detection starts in Phase 2. No document boundary is drawn
-          yet.
+          The OpenCV boundary updates automatically. Tracking uses optical
+          flow, homography, Kalman smoothing and periodic re-detection.
         </Text>
       </View>
     </View>
@@ -289,6 +419,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
+  },
+  trackingHeader: {
+    marginTop: 14,
   },
   sectionLabel: {
     color: '#94a3b8',

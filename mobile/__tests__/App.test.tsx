@@ -40,6 +40,22 @@ jest.mock('react-native-safe-area-context', () => {
 
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: jest.fn(),
+  createSynchronizable: (initial: unknown) => {
+    let value = initial;
+    return {
+      getBlocking: () => value,
+      setBlocking: (next: unknown) => {
+        value = next;
+      },
+    };
+  },
+}));
+
+jest.mock('../src/document/nativeTracker', () => ({
+  createNativeDocumentTracker: () => ({
+    tracker: null,
+    error: 'Native tracker is not linked in this test.',
+  }),
 }));
 
 test('renders the scanner camera when permission is granted', async () => {

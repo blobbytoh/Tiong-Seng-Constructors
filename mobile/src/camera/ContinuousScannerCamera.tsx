@@ -1,14 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, type Ref } from 'react';
 import { StyleSheet } from 'react-native';
 import {
   Camera,
   type CameraDevice,
   type CameraFrameOutput,
+  type CameraRef,
 } from 'react-native-vision-camera';
 import { STREAM_CONSTRAINTS } from './config';
 
 interface ContinuousScannerCameraProps {
   device: CameraDevice;
+  cameraRef?: Ref<CameraRef>;
   frameOutput: CameraFrameOutput;
   isActive: boolean;
   onPreviewStarted: () => void;
@@ -28,6 +30,7 @@ interface ContinuousScannerCameraProps {
  */
 function ContinuousScannerCameraImpl({
   device,
+  cameraRef,
   frameOutput,
   isActive,
   onPreviewStarted,
@@ -42,6 +45,7 @@ function ContinuousScannerCameraImpl({
 
   return (
     <Camera
+      ref={cameraRef}
       style={StyleSheet.absoluteFill}
       device={device}
       isActive={isActive}

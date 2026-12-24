@@ -1,0 +1,712 @@
+#include "HybridDocumentTracker.hpp"
+
+#include <opencv2/opencv.hpp>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace margelo::nitro::tiongseng::documenttracker {
+
+namespace {
+
+// Keep these constants aligned with the Kotlin implementation.
+constexpr double kMaxAnalysisSide = 960.0;
+constexpr double kMinAreaRatio = 0.10;
+constexpr double kMaxAreaRatio = 0.96;
+constexpr double kMinQuadFill = 0.70;
+constexpr double kMinDetectionConfidence = 0.45;
+constexpr int64_t kRedetectIntervalMs = 900;
+constexpr size_t kMinFeaturesToTrack = 8;
+constexpr double kMinHomographyInliers = 8.0;
+constexpr double kMinInlierRatio = 0.35;
+constexpr size_t kRefillFeaturesBelow = 50;
+
+struct DetectionResult {
+  // Corners in downscaled analysis pixels, clockwise from top-left.
+  std::vector<cv::Point2f> corners;
+  double confidence = 0.0;
+  // Tracked inlier points in the current frame, for optical flow.
+  std::vector<cv::Point2f> inlierPoints;
+};
+
+struct QuadMetrics {
+  double rotationDeg = 0.0;
+  double aspectRatio = 0.0;
+  double perspectiveSkew = 0.0;
+};
+
+double elapsedMs(const std::chrono::steady_clock::time_point& started) {
+  const auto elapsed = std::chrono::steady_clock::now() - started;
+  return std::chrono::duration<double, std::milli>(elapsed).count();
+}
+
+bool isFinitePoint(const cv::Point2f& point) {
+  return std::isfinite(point.x) && std::isfinite(point.y);
+}
+
+double pointDistance(const cv::Point2f& a, const cv::Point2f& b) {
+  return std::hypot(
+      static_cast<double>(a.x) - static_cast<double>(b.x),
+      static_cast<double>(a.y) - static_cast<double>(b.y));
+}
+
+double polygonArea(const std::vector<cv::Point2f>& corners) {
+  double sum = 0.0;
+  for (size_t index = 0; index < corners.size(); ++index) {
+    const auto& a = corners[index];
+    const auto& b = corners[(index + 1) % corners.size()];
+    sum += static_cast<double>(a.x) * b.y - static_cast<double>(b.x) * a.y;
+  }
+  return std::abs(sum) / 2.0;
+}
+
+/**
+ * Order four points clockwise, starting at the top-most (then left-most)
+ * corner. Returns false for a non-convex or degenerate quad.
+ */
+bool orderQuad(const std::vector<cv::Point2f>& points, std::vector<cv::Point2f>& ordered) {
+  if (points.size() != 4) {
+    return false;
+  }
+  for (const auto& point : points) {
+    if (!isFinitePoint(point)) {
+      return false;
+    }
+  }
+
+  double cx = 0.0;
+  double cy = 0.0;
+  for (const auto& point : points) {
+    cx += point.x;
+    cy += point.y;
+  }
+  cx /= 4.0;
+  cy /= 4.0;
+
+  std::vector<cv::Point2f> sorted = points;
+  std::sort(sorted.begin(), sorted.end(), [cx, cy](const auto& a, const auto& b) {
+    return std::atan2(static_cast<double>(a.y) - cy, static_cast<double>(a.x) - cx) <
+           std::atan2(static_cast<double>(b.y) - cy, static_cast<double>(b.x) - cx);
+  });
+
+  size_t start = 0;
+  for (size_t index = 1; index < 4; ++index) {
+    if (sorted[index].y < sorted[start].y - 0.001f ||
+        (std::abs(sorted[index].y - sorted[start].y) <= 0.001f &&
+         sorted[index].x < sorted[start].x)) {
+      start = index;
+    }
+  }
+
+  ordered.assign(4, {});
+  for (size_t index = 0; index < 4; ++index) {
+    ordered[index] = sorted[(start + index) % 4];
+  }
+
+  // In image coordinates (y down), a clockwise convex polygon has a positive
+  // cross product at every corner.
+  for (size_t index = 0; index < 4; ++index) {
+    const auto& a = ordered[index];
+    const auto& b = ordered[(index + 1) % 4];
+    const auto& c = ordered[(index + 2) % 4];
+    const double cross =
+        static_cast<double>(b.x - a.x) * (c.y - b.y) -
+        static_cast<double>(b.y - a.y) * (c.x - b.x);
+    if (cross <= 1e-4) {
+      return false;
+    }
+  }
+  return true;
+}
+
+std::vector<cv::Point2f> shrinkQuad(const std::vector<cv::Point2f>& corners, double factor) {
+  double cx = 0.0;
+  double cy = 0.0;
+  for (const auto& corner : corners) {
+    cx += corner.x;
+    cy += corner.y;
+  }
+  cx /= 4.0;
+  cy /= 4.0;
+
+  std::vector<cv::Point2f> shrunk;
+  shrunk.reserve(4);
+  for (const auto& corner : corners) {
+    shrunk.emplace_back(
+        static_cast<float>(corner.x + (cx - corner.x) * factor),
+        static_cast<float>(corner.y + (cy - corner.y) * factor));
+  }
+  return shrunk;
+}
+
+bool isInsideFrame(const std::vector<cv::Point2f>& corners, double width, double height) {
+  const double marginX = 0.10 * width;
+  const double marginY = 0.10 * height;
+  for (const auto& corner : corners) {
+    if (corner.x < -marginX || corner.x > width + marginX ||
+        corner.y < -marginY || corner.y > height + marginY) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool applyHomography(const cv::Matx33d& h, const cv::Point2f& point, cv::Point2f& out) {
+  const double denominator = h(2, 0) * point.x + h(2, 1) * point.y + h(2, 2);
+  if (std::abs(denominator) < 1e-9) {
+    return false;
+  }
+  const double x = (h(0, 0) * point.x + h(0, 1) * point.y + h(0, 2)) / denominator;
+  const double y = (h(1, 0) * point.x + h(1, 1) * point.y + h(1, 2)) / denominator;
+  if (!std::isfinite(x) || !std::isfinite(y)) {
+    return false;
+  }
+  out = cv::Point2f(static_cast<float>(x), static_cast<float>(y));
+  return true;
+}
+
+QuadMetrics measureQuad(const std::vector<cv::Point2f>& corners) {
+  const double top = pointDistance(corners[1], corners[0]);
+  const double right = pointDistance(corners[2], corners[1]);
+  const double bottom = pointDistance(corners[2], corners[3]);
+  const double left = pointDistance(corners[3], corners[0]);
+  const double averageWidth = (top + bottom) / 2.0;
+  const double averageHeight = (left + right) / 2.0;
+  const double longSide = std::max(averageWidth, averageHeight);
+  const double shortSide = std::max(1.0, std::min(averageWidth, averageHeight));
+
+  double angle = std::atan2(
+                     static_cast<double>(corners[1].y) - corners[0].y,
+                     static_cast<double>(corners[1].x) - corners[0].x) *
+                 180.0 / 3.14159265358979323846;
+  // Put the angle in [-90, 90) so a horizontal edge reads near 0 degrees.
+  angle = std::fmod(angle + 90.0, 180.0);
+  if (angle < 0.0) {
+    angle += 180.0;
+  }
+  angle -= 90.0;
+
+  const double skewTopBottom =
+      std::abs(top - bottom) / std::max(1.0, std::max(top, bottom));
+  const double skewLeftRight =
+      std::abs(left - right) / std::max(1.0, std::max(left, right));
+
+  QuadMetrics metrics;
+  metrics.rotationDeg = angle;
+  metrics.aspectRatio = shortSide <= 0.0 ? 0.0 : longSide / shortSide;
+  metrics.perspectiveSkew =
+      std::clamp((skewTopBottom + skewLeftRight) / 2.0, 0.0, 1.0);
+  return metrics;
+}
+
+DocumentFrameResult emptyResult(
+    double frameWidth,
+    double frameHeight,
+    double processingMs,
+    bool redetected = false) {
+  return DocumentFrameResult(
+      false,
+      "none",
+      {},
+      frameWidth,
+      frameHeight,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      processingMs,
+      redetected);
+}
+
+/**
+ * Finds corners inside the document. The mask is pulled slightly inward so
+ * features sit on document content instead of the page edge.
+ */
+bool findFeatures(
+    const cv::Mat& gray,
+    const std::vector<cv::Point2f>& corners,
+    std::vector<cv::Point2f>& out) {
+  cv::Mat mask = cv::Mat::zeros(gray.rows, gray.cols, CV_8UC1);
+  const auto shrunk = shrinkQuad(corners, 0.08);
+  std::vector<cv::Point> polygon;
+  polygon.reserve(4);
+  for (const auto& point : shrunk) {
+    polygon.emplace_back(
+        static_cast<int>(std::lround(point.x)),
+        static_cast<int>(std::lround(point.y)));
+  }
+  cv::fillConvexPoly(mask, polygon, cv::Scalar(255));
+
+  std::vector<cv::Point2f> points;
+  cv::goodFeaturesToTrack(gray, points, 120, 0.01, 8.0, mask, 3, false, 0.04);
+  if (points.size() < kMinFeaturesToTrack) {
+    points.clear();
+    cv::goodFeaturesToTrack(gray, points, 180, 0.003, 6.0, mask, 3, false, 0.04);
+  }
+  if (points.size() < kMinFeaturesToTrack) {
+    return false;
+  }
+  out = std::move(points);
+  return true;
+}
+
+double sampleEdgeSupport(
+    const std::vector<cv::Point2f>& corners,
+    const cv::Mat& edgeBand) {
+  constexpr int kSamplesPerEdge = 15;
+  const int width = edgeBand.cols;
+  const int height = edgeBand.rows;
+  int hits = 0;
+  int total = 0;
+
+  for (int edge = 0; edge < 4; ++edge) {
+    const auto& a = corners[edge];
+    const auto& b = corners[(edge + 1) % 4];
+    for (int sample = 1; sample <= kSamplesPerEdge; ++sample) {
+      const double t = static_cast<double>(sample) /
+                       static_cast<double>(kSamplesPerEdge + 1);
+      const int x = std::clamp(
+          static_cast<int>(std::lround(a.x + (b.x - a.x) * t)), 0, width - 1);
+      const int y = std::clamp(
+          static_cast<int>(std::lround(a.y + (b.y - a.y) * t)), 0, height - 1);
+      if (edgeBand.at<uchar>(y, x) != 0) {
+        ++hits;
+      }
+      ++total;
+    }
+  }
+  return total == 0 ? 0.0 : static_cast<double>(hits) / static_cast<double>(total);
+}
+
+/**
+ * Phase 2 detection pipeline. Gray is the luma plane (already grayscale).
+ */
+bool detectDocument(const cv::Mat& gray, DetectionResult& best) {
+  const double frameArea = static_cast<double>(gray.cols) * static_cast<double>(gray.rows);
+  if (frameArea <= 0.0) {
+    return false;
+  }
+
+  cv::Mat blurred;
+  cv::Mat edges;
+  cv::Mat edgeBand;
+  cv::Mat closed;
+  cv::Mat hierarchy;
+  std::vector<std::vector<cv::Point>> contours;
+
+  // 1. Grayscale is already provided by the Y plane.
+  // 2. Gaussian blur removes sensor noise before edge detection.
+  cv::GaussianBlur(gray, blurred, cv::Size(5, 5), 0.0);
+
+  // 3. Canny with thresholds scaled to the current scene brightness.
+  const double meanBrightness = cv::mean(blurred)[0];
+  const double lowThreshold = std::max(15.0, meanBrightness * 0.66);
+  const double highThreshold =
+      std::min(235.0, std::max(lowThreshold * 1.8, meanBrightness * 1.33));
+  cv::Canny(blurred, edges, lowThreshold, highThreshold, 3, false);
+
+  // 4. Close small gaps so a page outline becomes one contour. A wider copy of
+  //    the edges is used to score how well a quad sits on real edge pixels.
+  const cv::Mat closeKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(3, 3));
+  const cv::Mat bandKernel = cv::getStructuringElement(cv::MORPH_RECT, cv::Size(5, 5));
+  cv::morphologyEx(edges, closed, cv::MORPH_CLOSE, closeKernel);
+  cv::dilate(edges, edgeBand, bandKernel);
+
+  // 5. Find contours and inspect the largest candidates first.
+  cv::findContours(closed, contours, hierarchy, cv::RETR_LIST, cv::CHAIN_APPROX_SIMPLE);
+  std::sort(contours.begin(), contours.end(), [](const auto& a, const auto& b) {
+    return cv::contourArea(a) > cv::contourArea(b);
+  });
+
+  const size_t inspectCount = std::min<size_t>(contours.size(), 24);
+  const double epsilons[] = {0.015, 0.025, 0.035, 0.05};
+
+  bool found = false;
+  double bestScore = -1.0;
+
+  for (size_t index = 0; index < inspectCount; ++index) {
+    const auto& contour = contours[index];
+    const double contourArea = cv::contourArea(contour);
+    if (contourArea <= 0.0 || contour.size() < 4) {
+      continue;
+    }
+    if (contourArea / frameArea < kMinAreaRatio * 0.8) {
+      continue;
+    }
+
+    std::vector<cv::Point2f> contour2f;
+    contour2f.reserve(contour.size());
+    for (const auto& point : contour) {
+      contour2f.emplace_back(static_cast<float>(point.x), static_cast<float>(point.y));
+    }
+    const double perimeter = cv::arcLength(contour2f, true);
+    if (perimeter <= 1.0) {
+      continue;
+    }
+
+    for (const double epsilon : epsilons) {
+      std::vector<cv::Point2f> approx;
+      cv::approxPolyDP(contour2f, approx, epsilon * perimeter, true);
+      if (approx.size() < 4) {
+        break;
+      }
+      if (approx.size() != 4) {
+        continue;
+      }
+
+      std::vector<cv::Point2f> ordered;
+      if (!orderQuad(approx, ordered)) {
+        continue;
+      }
+      const double approxArea = polygonArea(ordered);
+      if (approxArea <= 0.0) {
+        continue;
+      }
+      const double areaRatio = approxArea / frameArea;
+      if (areaRatio < kMinAreaRatio || areaRatio > kMaxAreaRatio) {
+        continue;
+      }
+
+      // A real page outline fills most of the polygon that wraps it.
+      const double quadFill = std::clamp(contourArea / approxArea, 0.0, 1.0);
+      if (quadFill < kMinQuadFill) {
+        continue;
+      }
+
+      // Fraction of sampled edge points that sit on a Canny edge.
+      const double edgeSupport = sampleEdgeSupport(ordered, edgeBand);
+      const double areaScore = std::clamp((areaRatio - 0.10) / 0.45, 0.0, 1.0);
+      const double confidence =
+          std::clamp(0.45 * quadFill + 0.30 * areaScore + 0.25 * edgeSupport, 0.0, 1.0);
+
+      if (confidence > bestScore) {
+        bestScore = confidence;
+        best.corners = ordered;
+        best.confidence = confidence;
+        best.inlierPoints.clear();
+        found = true;
+      }
+
+      // The first 4-point approximation for this contour is enough.
+      break;
+    }
+  }
+  return found;
+}
+
+} // namespace
+
+struct HybridDocumentTracker::Impl {
+  std::mutex mutex;
+  cv::Mat lastGray;
+  std::vector<cv::Point2f> trackedCorners;
+  std::vector<cv::Point2f> previousPoints;
+  bool trackingInitialized = false;
+  int64_t lastDetectionMs = 0;
+
+  void clear() {
+    lastGray.release();
+    trackedCorners.clear();
+    previousPoints.clear();
+    trackingInitialized = false;
+    lastDetectionMs = 0;
+  }
+};
+
+HybridDocumentTracker::HybridDocumentTracker()
+    : HybridObject(TAG), impl_(std::make_unique<Impl>()) {}
+
+HybridDocumentTracker::~HybridDocumentTracker() = default;
+
+void HybridDocumentTracker::reset() {
+  std::lock_guard<std::mutex> lock(impl_->mutex);
+  impl_->clear();
+}
+
+DocumentFrameResult HybridDocumentTracker::processFrame(
+    const std::shared_ptr<ArrayBuffer>& luma,
+    double width,
+    double height,
+    double bytesPerRow,
+    double timestampMs) {
+  const auto started = std::chrono::steady_clock::now();
+  std::lock_guard<std::mutex> lock(impl_->mutex);
+
+  const int frameWidth = static_cast<int>(std::lround(width));
+  const int frameHeight = static_cast<int>(std::lround(height));
+  const int stride = static_cast<int>(std::lround(bytesPerRow));
+  const int64_t timestamp = static_cast<int64_t>(std::llround(timestampMs));
+
+  if (luma == nullptr || luma->data() == nullptr || frameWidth <= 0 ||
+      frameHeight <= 0 || stride < frameWidth || luma->size() < static_cast<size_t>(frameWidth)) {
+    return emptyResult(width, height, elapsedMs(started));
+  }
+
+  try {
+    // Copy the Y plane into a tight Mat (handling row padding) and downscale
+    // so detection stays fast on a phone.
+    const uint8_t* sourceData = luma->data();
+    const size_t sourceSize = luma->size();
+    std::vector<uint8_t> packed;
+    const bool hasFullStride =
+        sourceSize >= static_cast<size_t>(stride) * static_cast<size_t>(frameHeight);
+    if (!hasFullStride) {
+      packed.assign(static_cast<size_t>(frameWidth) * static_cast<size_t>(frameHeight), 0);
+      for (int row = 0; row < frameHeight; ++row) {
+        const size_t offset = static_cast<size_t>(row) * static_cast<size_t>(stride);
+        if (offset + static_cast<size_t>(frameWidth) > sourceSize) {
+          break;
+        }
+        std::copy_n(
+            sourceData + offset,
+            frameWidth,
+            packed.data() + static_cast<size_t>(row) * static_cast<size_t>(frameWidth));
+      }
+    }
+
+    cv::Mat source = hasFullStride
+                         ? cv::Mat(frameHeight, frameWidth, CV_8UC1,
+                                   const_cast<uint8_t*>(sourceData), static_cast<size_t>(stride))
+                         : cv::Mat(frameHeight, frameWidth, CV_8UC1, packed.data());
+
+    const double longest = static_cast<double>(std::max(frameWidth, frameHeight));
+    const double scale = std::min(1.0, kMaxAnalysisSide / longest);
+    cv::Mat gray;
+    if (scale >= 0.999) {
+      source.copyTo(gray);
+    } else {
+      const int analysisWidth =
+          std::max(1, static_cast<int>(std::lround(frameWidth * scale)));
+      const int analysisHeight =
+          std::max(1, static_cast<int>(std::lround(frameHeight * scale)));
+      cv::resize(source, gray, cv::Size(analysisWidth, analysisHeight), 0.0, 0.0, cv::INTER_AREA);
+    }
+
+    DetectionResult result;
+    std::string method = "none";
+    bool redetected = false;
+    bool found = false;
+    const bool hadLock = impl_->trackingInitialized && !impl_->lastGray.empty() &&
+                         !impl_->trackedCorners.empty();
+
+    if (!hadLock) {
+      // Fresh search: run detection.
+      impl_->lastDetectionMs = timestamp;
+      DetectionResult detection;
+      if (detectDocument(gray, detection) && detection.confidence >= kMinDetectionConfidence) {
+        impl_->trackingInitialized = true;
+        impl_->trackedCorners = detection.corners;
+        if (!findFeatures(gray, detection.corners, impl_->previousPoints)) {
+          impl_->previousPoints.clear();
+        }
+        result = std::move(detection);
+        method = "detection";
+        found = true;
+      }
+    } else {
+      bool attemptedDetection = false;
+      const bool detectionDue =
+          impl_->lastDetectionMs <= 0 || timestamp - impl_->lastDetectionMs >= kRedetectIntervalMs;
+
+      // Periodic re-detection corrects accumulated tracking drift.
+      if (detectionDue) {
+        attemptedDetection = true;
+        impl_->lastDetectionMs = timestamp;
+        DetectionResult detection;
+        if (detectDocument(gray, detection) && detection.confidence >= kMinDetectionConfidence) {
+          impl_->trackingInitialized = true;
+          impl_->trackedCorners = detection.corners;
+          if (!findFeatures(gray, detection.corners, impl_->previousPoints)) {
+            impl_->previousPoints.clear();
+          }
+          result = std::move(detection);
+          method = "detection";
+          redetected = true;
+          found = true;
+        }
+      }
+
+      // Lucas-Kanade optical flow + RANSAC homography on the tracked features.
+      if (!found && !impl_->lastGray.empty() && !impl_->previousPoints.empty()) {
+        const auto& previous = impl_->lastGray;
+        std::vector<cv::Point2f> nextPoints;
+        std::vector<uchar> status;
+        std::vector<float> flowError;
+        const cv::TermCriteria criteria(
+            cv::TermCriteria::COUNT | cv::TermCriteria::EPS, 30, 0.01);
+        cv::calcOpticalFlowPyrLK(
+            previous, gray, impl_->previousPoints, nextPoints, status, flowError,
+            cv::Size(21, 21), 3, criteria, 0, 0.01);
+        if (!nextPoints.empty() && nextPoints.size() == impl_->previousPoints.size()) {
+          std::vector<cv::Point2f> backPoints;
+          std::vector<uchar> backStatus;
+          std::vector<float> backError;
+          cv::calcOpticalFlowPyrLK(
+              gray, previous, nextPoints, backPoints, backStatus, backError,
+              cv::Size(21, 21), 3, criteria, 0, 0.01);
+          if (backPoints.size() == impl_->previousPoints.size() &&
+              status.size() == impl_->previousPoints.size() &&
+              backStatus.size() == impl_->previousPoints.size()) {
+            const double cols = static_cast<double>(gray.cols);
+            const double rows = static_cast<double>(gray.rows);
+            const double maxForwardBackwardError = 1.5;
+            const double maxMovement = std::max(cols, rows) * 0.30;
+            std::vector<cv::Point2f> goodPrev;
+            std::vector<cv::Point2f> goodNext;
+            for (size_t i = 0; i < impl_->previousPoints.size(); ++i) {
+              if (status[i] == 0 || backStatus[i] == 0) {
+                continue;
+              }
+              const auto& from = impl_->previousPoints[i];
+              const auto& to = nextPoints[i];
+              const auto& back = backPoints[i];
+              if (!isFinitePoint(from) || !isFinitePoint(to)) {
+                continue;
+              }
+              const double fbError = pointDistance(back, from);
+              const double moved = pointDistance(to, from);
+              if (fbError > maxForwardBackwardError || moved > maxMovement) {
+                continue;
+              }
+              if (to.x < -0.05 * cols || to.x > 1.05 * cols || to.y < -0.05 * rows ||
+                  to.y > 1.05 * rows) {
+                continue;
+              }
+              goodPrev.push_back(from);
+              goodNext.push_back(to);
+            }
+
+            if (goodPrev.size() >= kMinFeaturesToTrack) {
+              cv::Mat inlierMask;
+              const cv::Mat homography =
+                  cv::findHomography(goodPrev, goodNext, cv::RANSAC, 3.0, inlierMask);
+              if (!homography.empty() && inlierMask.rows == static_cast<int>(goodPrev.size())) {
+                std::vector<cv::Point2f> inlierNext;
+                int inliers = 0;
+                for (size_t i = 0; i < goodPrev.size(); ++i) {
+                  if (inlierMask.at<uchar>(static_cast<int>(i), 0) != 0) {
+                    ++inliers;
+                    inlierNext.push_back(goodNext[i]);
+                  }
+                }
+                const double inlierRatio =
+                    static_cast<double>(inliers) / static_cast<double>(goodPrev.size());
+                if (inliers >= static_cast<int>(kMinHomographyInliers) &&
+                    inlierRatio >= kMinInlierRatio) {
+                  const cv::Matx33d h(
+                      homography.at<double>(0, 0), homography.at<double>(0, 1),
+                      homography.at<double>(0, 2), homography.at<double>(1, 0),
+                      homography.at<double>(1, 1), homography.at<double>(1, 2),
+                      homography.at<double>(2, 0), homography.at<double>(2, 1),
+                      homography.at<double>(2, 2));
+                  std::vector<cv::Point2f> movedCorners;
+                  movedCorners.reserve(4);
+                  bool valid = true;
+                  for (const auto& corner : impl_->trackedCorners) {
+                    cv::Point2f moved;
+                    if (!applyHomography(h, corner, moved)) {
+                      valid = false;
+                      break;
+                    }
+                    movedCorners.push_back(moved);
+                  }
+                  std::vector<cv::Point2f> ordered;
+                  if (valid && orderQuad(movedCorners, ordered) &&
+                      isInsideFrame(ordered, cols, rows)) {
+                    const double areaRatio = polygonArea(ordered) / (cols * rows);
+                    if (areaRatio >= 0.02 && areaRatio <= 0.98) {
+                      DetectionResult flow;
+                      flow.corners = std::move(ordered);
+                      flow.confidence = std::clamp(
+                          0.60 * inlierRatio +
+                              0.40 * std::min(1.0, static_cast<double>(inliers) / 16.0),
+                          0.0, 1.0);
+                      flow.inlierPoints = std::move(inlierNext);
+                      result = std::move(flow);
+                      method = "optical-flow";
+                      found = true;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // No periodic detection was tried this frame. Use detection as the
+      // recovery path when optical flow fails.
+      if (!found && !attemptedDetection) {
+        impl_->lastDetectionMs = timestamp;
+        DetectionResult detection;
+        if (detectDocument(gray, detection) && detection.confidence >= kMinDetectionConfidence) {
+          impl_->trackingInitialized = true;
+          impl_->trackedCorners = detection.corners;
+          if (!findFeatures(gray, detection.corners, impl_->previousPoints)) {
+            impl_->previousPoints.clear();
+          }
+          result = std::move(detection);
+          method = "detection";
+          redetected = true;
+          found = true;
+        }
+      }
+    }
+
+    // Store the tracking state for the next frame.
+    if (found) {
+      if (method == "optical-flow") {
+        impl_->trackedCorners = result.corners;
+        if (result.inlierPoints.size() >= kRefillFeaturesBelow) {
+          impl_->previousPoints = std::move(result.inlierPoints);
+        } else if (!findFeatures(gray, result.corners, impl_->previousPoints)) {
+          impl_->previousPoints.clear();
+        }
+      }
+    }
+    impl_->lastGray = gray.clone();
+
+    const double processingMs = elapsedMs(started);
+    if (!found) {
+      return emptyResult(width, height, processingMs, redetected);
+    }
+
+    const double analysisWidth = static_cast<double>(gray.cols);
+    const double analysisHeight = static_cast<double>(gray.rows);
+    const double scaleX = width / analysisWidth;
+    const double scaleY = height / analysisHeight;
+    std::vector<double> corners;
+    corners.reserve(8);
+    for (const auto& corner : result.corners) {
+      corners.push_back(static_cast<double>(corner.x) * scaleX);
+      corners.push_back(static_cast<double>(corner.y) * scaleY);
+    }
+    const QuadMetrics metrics = measureQuad(result.corners);
+
+    return DocumentFrameResult(
+        true,
+        method,
+        std::move(corners),
+        width,
+        height,
+        std::clamp(result.confidence, 0.0, 1.0),
+        metrics.rotationDeg,
+        metrics.aspectRatio,
+        metrics.perspectiveSkew,
+        processingMs,
+        redetected);
+  } catch (const cv::Exception& error) {
+    throw std::runtime_error(std::string("OpenCV error: ") + error.what());
+  } catch (const std::exception& error) {
+    throw std::runtime_error(std::string("Document tracker error: ") + error.what());
+  }
+}
+
+} // namespace margelo::nitro::tiongseng::documenttracker

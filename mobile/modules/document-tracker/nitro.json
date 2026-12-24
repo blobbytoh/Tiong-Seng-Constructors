@@ -1,0 +1,24 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["tiongseng", "documenttracker"],
+  "ios": {
+    "iosModuleName": "DocumentTracker"
+  },
+  "android": {
+    "androidNamespace": ["tiongseng", "documenttracker"],
+    "androidCxxLibName": "DocumentTracker"
+  },
+  "autolinking": {
+    "DocumentTracker": {
+      "ios": {
+        "language": "c++",
+        "implementationClassName": "HybridDocumentTracker"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridDocumentTracker"
+      }
+    }
+  },
+  "ignorePaths": ["**/node_modules"]
+}

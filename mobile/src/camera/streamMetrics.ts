@@ -1,3 +1,4 @@
+import type { DocumentObservation } from '../document/types';
 import type { FrameAnalysis, LumaStats } from './frameAnalysis';
 
 export type StreamPhase = 'paused' | 'waiting' | 'streaming' | 'stalled';
@@ -14,6 +15,8 @@ export interface FrameDescriptor {
 export interface ProcessedFrameSample extends FrameAnalysis {
   /** Time spent inside the async frame analysis worklet, in milliseconds. */
   processingMs: number;
+  /** Native document-tracking result when a tracking sample was due. */
+  observation?: DocumentObservation | null;
 }
 
 /** Plain data for the diagnostics UI. Updated at most four times per second. */
