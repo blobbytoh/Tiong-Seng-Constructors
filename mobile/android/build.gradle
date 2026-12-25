@@ -30,4 +30,16 @@ buildscript {
     }
 }
 
+// react-native-skia's CMakeLists.txt still declares cmake_minimum_required(3.4.1),
+// which CMake 4 rejects. Let it configure under CMake 4 without editing node_modules.
+subprojects { subproject ->
+    if (subproject.name == "shopify_react-native-skia") {
+        subproject.plugins.withId("com.android.library") {
+            subproject.android.defaultConfig.externalNativeBuild.cmake.arguments(
+                "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+            )
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"
