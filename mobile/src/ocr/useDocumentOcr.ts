@@ -67,6 +67,9 @@ export function useDocumentOcr(
         setPhase('recognizing');
 
         const recognized = await recognizeDocumentImage(paths.imagePath);
+        if (runId !== runIdRef.current) {
+          return;
+        }
         const capturedAt = new Date().toISOString();
         const extracted = parseDeliveryOrder({ text: recognized.text });
         const rawOcr: StoredRawOcr = {
@@ -91,6 +94,8 @@ export function useDocumentOcr(
           imagePath: paths.imagePath,
           rawOcrPath: paths.rawOcrPath,
           extractedPath: paths.extractedPath,
+          verificationPath: paths.verificationPath,
+          confirmationPath: paths.confirmationPath,
           extracted,
           rawText: recognized.text,
           blockCount: recognized.blocks.length,

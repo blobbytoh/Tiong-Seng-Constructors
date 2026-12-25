@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Linking, StyleSheet, View } from 'react-native';
 import {
   CommonResolutions,
   useCameraDevice,
@@ -16,6 +16,7 @@ import { mapTrackingToView } from '../document/previewMapping';
 import { useDocumentTracking } from '../document/useDocumentTracking';
 import { OCR_PHOTO_QUALITY } from '../ocr/config';
 import { useDocumentOcr } from '../ocr/useDocumentOcr';
+import { DeliveryReviewScreen } from './DeliveryReviewScreen';
 
 /**
  * The whole scanning session lives on this screen.
@@ -34,11 +35,18 @@ export function ScannerScreen() {
   const [isPreviewLive, setIsPreviewLive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [interruption, setInterruption] = useState<string | null>(null);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
   const cameraRef = useRef<CameraRef>(null);
 
   const isForeground = appState === 'active';
+  // The review page pauses the stream, so tracking resets cleanly and the
+  // camera starts fresh for the next document.
   const isStreamEnabled =
-    hasPermission && device != null && isForeground && !isPausedByUser;
+    hasPermission &&
+    device != null &&
+    isForeground &&
+    !isPausedByUser &&
+    !isReviewOpen;
 
   const tracking = useDocumentTracking(isStreamEnabled);
   const { frameOutput, telemetry } = useContinuousFrameStream(
@@ -62,6 +70,35 @@ export function ScannerScreen() {
   );
   const isOcrActive =
     ocr.phase === 'capturing' || ocr.phase === 'recognizing';
+  const { scan: ocrScan, scanNext: ocrScanNext } = ocr;
+
+  // OCR finished: open the review page with the full document data.
+  useEffect(() => {
+    if (ocr.phase === 'done' && ocrScan !== null) {
+      setIsReviewOpen(true);
+    }
+  }, [ocr.phase, ocrScan]);
+
+  // Close the review page and get ready for the next document.
+  const handleScanNext = useCallback(() => {
+    setIsReviewOpen(false);
+    ocrScanNext();
+  }, [ocrScanNext]);
+
+  // The Android back button closes the review page instead of the app.
+  useEffect(() => {
+    if (!isReviewOpen) {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        handleScanNext();
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [isReviewOpen, handleScanNext]);
 
   // Four corner conversions are cheap; recomputing each render also covers
   // the moment when the preview becomes live after the first camera start.
@@ -137,6 +174,14 @@ export function ScannerScreen() {
         onRequestPermission={handleRequestPermission}
         onOpenSettings={handleOpenSettings}
       />
+    );
+  }
+
+  // The review page replaces the camera view. The camera unmounts and stops
+  // while the employee checks the data, then starts again for the next scan.
+  if (isReviewOpen && ocrScan !== null) {
+    return (
+      <DeliveryReviewScreen scan={ocrScan} onScanNext={handleScanNext} />
     );
   }
 

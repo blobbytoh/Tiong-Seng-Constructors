@@ -63,6 +63,8 @@ export interface StoredScan {
   imagePath: string;
   rawOcrPath: string;
   extractedPath: string;
+  verificationPath: string;
+  confirmationPath: string;
   extracted: ExtractedDocument;
   rawText: string;
   blockCount: number;

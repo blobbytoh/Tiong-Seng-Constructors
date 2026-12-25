@@ -91,3 +91,15 @@ export function getScannerStatus({
       };
   }
 }
+
+/**
+ * Pick the one status message for the top of the scanner.
+ * Stream problems (pause, camera error, stall) come first. When the stream is
+ * live, the document tracking message is the one the employee needs.
+ */
+export function choosePrimaryStatus(
+  streamStatus: ScannerStatus,
+  trackingStatus: ScannerStatus,
+): ScannerStatus {
+  return streamStatus.title === 'Streaming' ? trackingStatus : streamStatus;
+}

@@ -6,6 +6,7 @@ import {
   STREAM_TARGET_RESOLUTION,
 } from '../camera/config';
 import {
+  choosePrimaryStatus,
   getScannerStatus,
   type ScannerTone,
 } from '../camera/scannerStatus';
@@ -15,6 +16,7 @@ import { getTrackingStatus } from '../document/trackingStatus';
 import type { DetectionMethod, TrackingSnapshot } from '../document/types';
 import type { DocumentOcrController } from '../ocr/useDocumentOcr';
 import { OcrPanel } from './OcrPanel';
+import { ProcessingDrawer } from './ProcessingDrawer';
 
 interface ScannerHudProps {
   telemetry: FrameStreamTelemetry;
@@ -87,7 +89,7 @@ function formatTrackingFps(
   return `${tracking.trackingFps.toFixed(1)} fps`;
 }
 
-function formatConfidence(tracking: TrackingSnapshot): string {
+export function formatConfidence(tracking: TrackingSnapshot): string {
   if (tracking.corners === null) {
     return '—';
   }
@@ -136,6 +138,14 @@ function formatInstruction(
   }
 }
 
+/**
+ * Scanner HUD:
+ * - Top: one status message plus a small live strip with stream FPS and
+ *   document confidence. Both stay visible all the time.
+ * - Bottom: a drawer with frame-processing details. It is closed by default
+ *   and opens when the employee taps it.
+ * - OCR feedback appears only while it is relevant.
+ */
 export function ScannerHud({
   telemetry,
   tracking,
@@ -149,7 +159,7 @@ export function ScannerHud({
   onTogglePaused,
 }: ScannerHudProps) {
   const insets = useSafeAreaInsets();
-  const status = getScannerStatus({
+  const streamStatus = getScannerStatus({
     telemetry,
     isStreamEnabled,
     isPausedByUser,
@@ -158,73 +168,74 @@ export function ScannerHud({
     interruption,
   });
   const trackingStatus = getTrackingStatus(tracking, isTrackingActive);
+  const primaryStatus = choosePrimaryStatus(streamStatus, trackingStatus);
 
   const isLive = telemetry.phase === 'streaming';
   const droppedAndSkipped =
     telemetry.pipelineDroppedFrames + telemetry.runnerBusyDrops;
+  const showOcrPanel =
+    ocr.phase === 'capturing' ||
+    ocr.phase === 'recognizing' ||
+    ocr.phase === 'error' ||
+    (ocr.phase === 'idle' && isTrackingActive && tracking.state === 'tracking');
 
   return (
-    <View
-      style={[
-        styles.overlay,
-        {
-          paddingTop: insets.top + 12,
-          paddingBottom: Math.max(insets.bottom, 12) + 8,
-        },
-      ]}
-      pointerEvents="box-none">
-      <View style={styles.topSection} pointerEvents="box-none">
+    <View style={styles.root} pointerEvents="box-none">
+      <View
+        style={[styles.topSection, { paddingTop: insets.top + 12 }]}
+        pointerEvents="box-none">
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.eyebrow}>TIONG SENG</Text>
             <Text style={styles.appTitle}>Delivery Scanner</Text>
           </View>
           <View style={styles.phaseBadge}>
-            <Text style={styles.phaseBadgeText}>PHASE 5 · AR + OCR</Text>
+            <Text style={styles.phaseBadgeText}>PHASE 7 · VERIFY</Text>
           </View>
         </View>
 
-        <View style={styles.statusCard} accessibilityLiveRegion="polite">
+        <View style={styles.liveStrip} testID="live-metrics">
+          <View style={styles.livePill}>
+            <Text style={styles.livePillLabel}>STREAM FPS</Text>
+            <Text
+              style={[styles.livePillValue, !isLive && styles.livePillIdle]}
+              testID="live-stream-fps">
+              {isLive ? telemetry.processedFps.toFixed(1) : '0.0'}
+            </Text>
+          </View>
+          <View style={styles.livePill}>
+            <Text style={styles.livePillLabel}>CONFIDENCE</Text>
+            <Text style={styles.livePillValue} testID="live-confidence">
+              {formatConfidence(tracking)}
+            </Text>
+          </View>
+        </View>
+
+        <View
+          style={styles.statusCard}
+          accessibilityLiveRegion="polite"
+          testID="primary-status">
           <View
             style={[
               styles.statusDot,
-              { backgroundColor: TONE_COLORS[status.tone] },
+              { backgroundColor: TONE_COLORS[primaryStatus.tone] },
             ]}
           />
           <View style={styles.statusCopy}>
             <Text
               style={[
                 styles.statusTitle,
-                { color: TONE_TEXT_COLORS[status.tone] },
+                { color: TONE_TEXT_COLORS[primaryStatus.tone] },
               ]}>
-              {status.title}
+              {primaryStatus.title}
             </Text>
-            <Text style={styles.statusDetail}>{status.detail}</Text>
+            <Text style={styles.statusDetail} numberOfLines={2}>
+              {primaryStatus.detail}
+            </Text>
           </View>
         </View>
 
-        <View style={styles.statusCard} accessibilityLiveRegion="polite">
-          <View
-            style={[
-              styles.statusDot,
-              { backgroundColor: TONE_COLORS[trackingStatus.tone] },
-            ]}
-          />
-          <View style={styles.statusCopy}>
-            <Text
-              style={[
-                styles.statusTitle,
-                { color: TONE_TEXT_COLORS[trackingStatus.tone] },
-              ]}>
-              {trackingStatus.title}
-            </Text>
-            <Text style={styles.statusDetail}>{trackingStatus.detail}</Text>
-          </View>
-        </View>
-
-        {ocr.phase !== 'idle' ||
-        ocr.scan !== null ||
-        (isTrackingActive && tracking.state === 'tracking') ? (
+        {showOcrPanel ? (
           <OcrPanel
             ocr={ocr}
             trackingState={tracking.state}
@@ -234,7 +245,9 @@ export function ScannerHud({
         ) : null}
       </View>
 
-      <View style={styles.panel}>
+      <ProcessingDrawer
+        title="Frame processing"
+        summary={`${isLive ? telemetry.processedFps.toFixed(1) : '0.0'} fps · ${formatConfidence(tracking)} confidence`}>
         <Text style={styles.instruction}>
           {formatInstruction(tracking, isTrackingActive)}
         </Text>
@@ -294,12 +307,6 @@ export function ScannerHud({
 
         <View style={styles.metricsGrid}>
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel}>Confidence</Text>
-            <Text style={styles.metricValue}>
-              {formatConfidence(tracking)}
-            </Text>
-          </View>
-          <View style={styles.metricCell}>
             <Text style={styles.metricLabel}>Method</Text>
             <Text style={styles.metricValue}>{formatMethod(tracking)}</Text>
           </View>
@@ -313,6 +320,12 @@ export function ScannerHud({
             <Text style={styles.metricLabel}>Aspect / skew</Text>
             <Text style={styles.metricValue}>
               {formatAspectSkew(tracking)}
+            </Text>
+          </View>
+          <View style={styles.metricCell}>
+            <Text style={styles.metricLabel}>Confidence</Text>
+            <Text style={styles.metricValue}>
+              {formatConfidence(tracking)}
             </Text>
           </View>
         </View>
@@ -332,42 +345,46 @@ export function ScannerHud({
         </Pressable>
 
         <Text style={styles.phaseNote}>
-          Skia draws the AR boundary over the live preview. OCR runs
-          automatically on a stable document and saves the image and raw text.
+          Skia draws the AR boundary over the live preview. After OCR, the
+          review page shows the document data, the PO check and the confirm
+          action.
         </Text>
-      </View>
+      </ProcessingDrawer>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  root: {
     bottom: 0,
-    justifyContent: 'space-between',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  topSection: {
+    gap: 8,
     left: 0,
     paddingHorizontal: 16,
     position: 'absolute',
     right: 0,
     top: 0,
   },
-  topSection: {
-    gap: 12,
-  },
   headerRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row',
     gap: 12,
+    justifyContent: 'space-between',
   },
   eyebrow: {
     color: '#a7f3d0',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.6,
   },
   appTitle: {
     color: '#ffffff',
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -377,7 +394,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   phaseBadgeText: {
     color: '#d1fae5',
@@ -385,16 +402,46 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
   },
+  liveStrip: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  livePill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(2, 15, 13, 0.82)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  livePillLabel: {
+    color: '#94a3b8',
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1.1,
+  },
+  livePillValue: {
+    color: '#86efac',
+    fontSize: 15,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  livePillIdle: {
+    color: '#94a3b8',
+  },
   statusCard: {
     alignItems: 'flex-start',
-    backgroundColor: 'rgba(2, 15, 13, 0.8)',
+    backgroundColor: 'rgba(2, 15, 13, 0.82)',
     borderColor: 'rgba(255, 255, 255, 0.14)',
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 12,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   statusDot: {
     borderRadius: 6,
@@ -412,15 +459,8 @@ const styles = StyleSheet.create({
   },
   statusDetail: {
     color: '#d7e3df',
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  panel: {
-    backgroundColor: 'rgba(2, 15, 13, 0.9)',
-    borderColor: 'rgba(255, 255, 255, 0.14)',
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 16,
+    fontSize: 12,
+    lineHeight: 17,
   },
   instruction: {
     color: '#f1f5f9',
@@ -513,6 +553,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     marginTop: 10,
+    marginBottom: 6,
     textAlign: 'center',
   },
 });

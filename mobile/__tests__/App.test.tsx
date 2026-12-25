@@ -93,3 +93,28 @@ test('renders the scanner camera when permission is granted', async () => {
     tree?.unmount();
   });
 });
+
+test('keeps FPS and confidence at the top and puts processing details in a closed drawer', async () => {
+  let tree: ReactTestRenderer.ReactTestRenderer | undefined;
+
+  await ReactTestRenderer.act(async () => {
+    tree = ReactTestRenderer.create(<App />);
+  });
+
+  expect(tree?.root.findByProps({ testID: 'live-metrics' })).toBeTruthy();
+  expect(tree?.root.findByProps({ testID: 'live-stream-fps' })).toBeTruthy();
+  expect(tree?.root.findByProps({ testID: 'live-confidence' })).toBeTruthy();
+
+  const toggle = () =>
+    tree?.root.findByProps({ testID: 'processing-drawer-toggle' });
+  expect(toggle()?.props.accessibilityState).toEqual({ expanded: false });
+
+  await ReactTestRenderer.act(async () => {
+    toggle()?.props.onPress();
+  });
+  expect(toggle()?.props.accessibilityState).toEqual({ expanded: true });
+
+  await ReactTestRenderer.act(async () => {
+    tree?.unmount();
+  });
+});

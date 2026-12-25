@@ -14,6 +14,8 @@ function makeScan(text: string): StoredScan {
     imagePath: '/docs/delivery-scans/scan-1/original.jpg',
     rawOcrPath: '/docs/delivery-scans/scan-1/ocr-raw.json',
     extractedPath: '/docs/delivery-scans/scan-1/extracted.json',
+    verificationPath: '/docs/delivery-scans/scan-1/verification.json',
+    confirmationPath: '/docs/delivery-scans/scan-1/confirmation.json',
     extracted,
     rawText: text,
     blockCount: 1,

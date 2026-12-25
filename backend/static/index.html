@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tiong Seng — Delivery Verification Dashboard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #06110e;
+        --panel: #0d1f1a;
+        --panel-2: #122923;
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #e7f1ed;
+        --muted: #96aca5;
+        --good: #4ade80;
+        --wait: #fbbf24;
+        --bad: #f87171;
+        --info: #38bdf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      header {
+        padding: 22px 28px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header h1 { margin: 0; font-size: 21px; }
+      header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      main { padding: 22px 28px 48px; max-width: 1320px; margin: 0 auto; }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        padding: 7px 12px;
+      }
+      button:hover { border-color: rgba(255, 255, 255, 0.32); }
+      button.primary { background: #34d399; color: #04241b; border-color: transparent; font-weight: 700; }
+      button.danger { background: #7f1d1d; border-color: transparent; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+      .stat span { display: block; color: var(--muted); font-size: 12px; }
+      .stat strong { font-size: 26px; }
+      h2 { font-size: 15px; margin: 26px 0 10px; color: #cfe3dc; letter-spacing: 0.3px; }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+      tr:last-child td { border-bottom: none; }
+      .empty { padding: 22px; color: var(--muted); font-size: 13px; }
+      .pill {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .pill.good { color: var(--good); border-color: rgba(74, 222, 128, 0.45); }
+      .pill.wait { color: var(--wait); border-color: rgba(251, 191, 36, 0.45); }
+      .pill.bad { color: var(--bad); border-color: rgba(248, 113, 113, 0.45); }
+      .pill.muted { color: var(--muted); }
+      .pill.info { color: var(--info); border-color: rgba(56, 189, 248, 0.45); }
+      .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: flex-end;
+        z-index: 10;
+      }
+      .drawer {
+        width: min(620px, 100%);
+        height: 100%;
+        overflow-y: auto;
+        background: #0a1915;
+        border-left: 1px solid var(--border);
+        padding: 22px;
+      }
+      .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+      .drawer-head h2 { margin: 0; font-size: 18px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .card h3 { margin: 0 0 8px; font-size: 13px; color: #cfe3dc; }
+      .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 13px; }
+      .kv dt { color: var(--muted); }
+      .kv dd { margin: 0; overflow-wrap: anywhere; }
+      ul.flags { margin: 0; padding-left: 18px; font-size: 13px; }
+      ul.flags li { margin-bottom: 5px; }
+      .flag-info { color: var(--info); }
+      .flag-warning { color: var(--wait); }
+      .flag-error { color: var(--bad); }
+      .muted { color: var(--muted); }
+      .row-gap { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      a { color: #7dd3fc; }
+      .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #7f1d1d; padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 20; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Tiong Seng — Delivery Verification</h1>
+        <p>Delivery orders, PO matches and discrepancies from the mobile scanner.</p>
+      </div>
+      <button id="refresh">Refresh</button>
+    </header>
+    <main>
+      <section class="stats" id="stats" aria-live="polite"></section>
+      <h2>Delivery records</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>DO number</th>
+              <th>Supplier</th>
+              <th>Delivery date</th>
+              <th>PO match</th>
+              <th>Status</th>
+              <th>Flags</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="deliveries"></tbody>
+        </table>
+      </div>
+      <h2>Purchase orders</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PO number</th>
+              <th>Supplier</th>
+              <th>Project</th>
+              <th>Status</th>
+              <th>Items (delivered / expected)</th>
+            </tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </main>
+    <div id="drawer-root"></div>
+    <div class="toast" id="toast" role="alert"></div>
+    <script>
+      (function () {
+        "use strict";
+
+        var deliveries = [];
+        var purchaseOrders = [];
+
+        function h(tag, attrs) {
+          var node = document.createElement(tag);
+          if (attrs) {
+            Object.keys(attrs).forEach(function (key) {
+              if (key === "class") node.className = attrs[key];
+              else if (key.indexOf("on") === 0) node.addEventListener(key.slice(2), attrs[key]);
+              else if (attrs[key] !== null && attrs[key] !== undefined) node.setAttribute(key, attrs[key]);
+            });
+          }
+          for (var i = 2; i < arguments.length; i++) {
+            var child = arguments[i];
+            if (child === null || child === undefined) continue;
+            if (Array.isArray(child)) {
+              child.forEach(function (entry) { if (entry !== null && entry !== undefined) node.appendChild(typeof entry === "string" ? document.createTextNode(entry) : entry); });
+            } else {
+              node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+            }
+          }
+          return node;
+        }
+
+        function showToast(message) {
+          var toast = document.getElementById("toast");
+          toast.textContent = message;
+          toast.style.display = "block";
+          window.setTimeout(function () { toast.style.display = "none"; }, 5000);
+        }
+
+        function request(path, options) {
+          return fetch(path, options).then(function (response) {
+            return response.text().then(function (text) {
+              var body = null;
+              if (text) { try { body = JSON.parse(text); } catch (e) { body = text; } }
+              if (!response.ok) {
+                var message = "Request failed (" + response.status + ")";
+                if (body && body.detail) {
+                  if (typeof body.detail === "string") message = body.detail;
+                  else if (body.detail.message) message = body.detail.message;
+                }
+                throw new Error(message);
+              }
+              return body;
+            });
+          });
+        }
+
+        function statusPill(status) {
+          var tone = status === "confirmed" ? "good" : status === "flagged" ? "wait" : status === "rejected" ? "bad" : "muted";
+          return h("span", { class: "pill " + tone }, status);
+        }
+
+        function matchPill(summary) {
+          var tone = summary.matchStatus === "matched" ? "good" : summary.matchStatus === "uncertain" ? "wait" : "bad";
+          var label = summary.matchStatus;
+          if (summary.matchedPoNumber) label += " · " + summary.matchedPoNumber;
+          return h("span", { class: "pill " + tone, title: "Match score " + Math.round(summary.matchScore * 100) + "%" }, label);
+        }
+
+        function poPill(status) {
+          var tone = status === "delivered" ? "good" : status === "partially_delivered" ? "info" : "muted";
+          return h("span", { class: "pill " + tone }, status.replace(/_/g, " "));
+        }
+
+        function formatTime(value) {
+          if (!value) return "—";
+          var date = new Date(value);
+          if (isNaN(date.getTime())) return value;
+          return date.toLocaleString();
+        }
+
+        function renderStats() {
+          var confirmed = deliveries.filter(function (d) { return d.status === "confirmed"; }).length;
+          var flagged = deliveries.filter(function (d) { return d.status === "flagged"; }).length;
+          var rejected = deliveries.filter(function (d) { return d.status === "rejected"; }).length;
+          var stats = document.getElementById("stats");
+          stats.replaceChildren(
+            stat("Deliveries", deliveries.length),
+            stat("Confirmed", confirmed),
+            stat("Flagged for review", flagged),
+            stat("Rejected", rejected),
+            stat("Purchase orders", purchaseOrders.length)
+          );
+        }
+
+        function stat(label, value) {
+          return h("div", { class: "stat" }, h("span", null, label), h("strong", null, String(value)));
+        }
+
+        function renderDeliveries() {
+          var body = document.getElementById("deliveries");
+          body.replaceChildren();
+          if (deliveries.length === 0) {
+            body.appendChild(h("tr", null, h("td", { colspan: "8", class: "empty" }, "No delivery records yet. Confirm a delivery from the mobile app.")));
+            return;
+          }
+          deliveries.forEach(function (summary) {
+            var actions = h("div", { class: "actions" },
+              h("button", { onclick: function () { openDetail(summary.id); } }, "View")
+            );
+            if (summary.status === "flagged") {
+              actions.appendChild(h("button", { class: "primary", onclick: function () { resolve(summary.id, "approve"); } }, "Approve"));
+              actions.appendChild(h("button", { class: "danger", onclick: function () { resolve(summary.id, "reject"); } }, "Reject"));
+            }
+            body.appendChild(h("tr", null,
+              h("td", null, formatTime(summary.createdAt)),
+              h("td", null, summary.doNumber || "—"),
+              h("td", null, summary.supplierName || "—"),
+              h("td", null, summary.deliveryDate || "—"),
+              h("td", null, matchPill(summary)),
+              h("td", null, statusPill(summary.status)),
+              h("td", null, summary.reviewFlagCount + " to review / " + summary.discrepancyCount + " total"),
+              h("td", null, actions)
+            ));
+          });
+        }
+
+        function renderOrders() {
+          var body = document.getElementById("orders");
+          body.replaceChildren();
+          if (purchaseOrders.length === 0) {
+            body.appendChild(h("tr", null, h("td", { colspan: "5", class: "empty" }, "No purchase orders. Run python -m app.seed on the server.")));
+            return;
+          }
+          purchaseOrders.forEach(function (po) {
+            var items = po.items.map(function (item) {
+              return h("div", null, item.description + ": " + item.quantityDelivered + " / " + item.quantityExpected + " " + item.unit);
+            });
+            body.appendChild(h("tr", null,
+              h("td", null, po.poNumber),
+              h("td", null, po.supplierName),
+              h("td", null, po.projectName),
+              h("td", null, poPill(po.status)),
+              h("td", null, items)
+            ));
+          });
+        }
+
+        function resolve(id, decision) {
+          var note = window.prompt(decision === "approve" ? "Optional note for approving this flagged delivery:" : "Optional note for rejecting this delivery:", "");
+          if (note === null) return;
+          request("/api/deliveries/" + id + "/resolve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ decision: decision, note: note || null })
+          }).then(function () {
+            closeDrawer();
+            return load();
+          }).catch(function (error) { showToast(error.message); });
+        }
+
+        function closeDrawer() {
+          document.getElementById("drawer-root").replaceChildren();
+        }
+
+        function openDetail(id) {
+          request("/api/deliveries/" + id).then(function (detail) {
+            var root = document.getElementById("drawer-root");
+            var overlay = h("div", { class: "overlay", onclick: function (event) { if (event.target === overlay) closeDrawer(); } });
+            var drawer = h("div", { class: "drawer" });
+
+            var actions = h("div", { class: "row-gap" });
+            if (detail.documentAvailable) {
+              actions.appendChild(h("a", { href: "/api/deliveries/" + detail.id + "/document", target: "_blank", rel: "noopener" }, "Open original document"));
+            }
+            if (detail.status === "flagged") {
+              actions.appendChild(h("button", { class: "primary", onclick: function () { resolve(detail.id, "approve"); } }, "Approve delivery"));
+              actions.appendChild(h("button", { class: "danger", onclick: function () { resolve(detail.id, "reject"); } }, "Reject delivery"));
+            }
+
+            drawer.appendChild(h("div", { class: "drawer-head" },
+              h("div", null,
+                h("h2", null, "Delivery #" + detail.id + " · " + (detail.doNumber || "No DO number")),
+                h("div", { class: "muted" }, "Scan " + detail.scanId + " · " + formatTime(detail.createdAt))
+              ),
+              h("button", { onclick: closeDrawer, "aria-label": "Close" }, "Close")
+            ));
+
+            drawer.appendChild(h("div", { class: "card" },
+              h("h3", null, "Status"),
+              h("div", { class: "kv" },
+                h("dt", null, "Delivery status"), h("dd", null, statusPill(detail.status)),
+                h("dt", null, "PO match"), h("dd", null, matchPill(detail) + " · " + Math.round(detail.matchScore * 100) + "%"),
+                h("dt", null, "Matched PO"), h("dd", null, detail.matchedPoNumber || "None"),
+                h("dt", null, "PO status"), h("dd", null, detail.matchedPoStatus || "—"),
+                h("dt", null, "PO quantities updated"), h("dd", null, detail.poUpdateApplied ? "Yes" : "No"),
+                h("dt", null, "Employee acknowledged flags"), h("dd", null, detail.acknowledged ? "Yes" : "No"),
+                h("dt", null, "Resolution note"), h("dd", null, detail.resolutionNote || "—")
+              ),
+              actions
+            ));
+
+            var verification = detail.verification;
+            if (verification) {
+              drawer.appendChild(h("div", { class: "card" },
+                h("h3", null, "Verification summary"),
+                h("p", null, verification.summary),
+                h("div", { class: "kv" },
+                  h("dt", null, "Supplier match"), h("dd", null, verification.supplierMatch.status + " (" + Math.round(verification.supplierMatch.similarity * 100) + "%)"),
+                  h("dt", null, "Requires review"), h("dd", null, verification.requiresReview ? "Yes" : "No"),
+                  h("dt", null, "Missing information"), h("dd", null, verification.missingInformation.length ? verification.missingInformation.join(", ") : "None")
+                )
+              ));
+
+              var flags = verification.discrepancies || [];
+              if (flags.length) {
+                drawer.appendChild(h("div", { class: "card" },
+                  h("h3", null, "Discrepancies and flags"),
+                  h("ul", { class: "flags" }, flags.map(function (flag) {
+                    return h("li", { class: "flag-" + flag.severity }, "[" + flag.severity.toUpperCase() + "] " + flag.message);
+                  }))
+                ));
+              }
+            }
+
+            var corrected = detail.correctedExtracted;
+            if (corrected) {
+              drawer.appendChild(h("div", { class: "card" },
+                h("h3", null, "Delivery order information"),
+                h("div", { class: "kv" },
+                  h("dt", null, "DO number"), h("dd", null, corrected.fields.doNumber.value || "—"),
+                  h("dt", null, "Supplier"), h("dd", null, corrected.fields.supplierName.value || "—"),
+                  h("dt", null, "Delivery date"), h("dd", null, corrected.fields.deliveryDate.value || "—"),
+                  h("dt", null, "PO reference"), h("dd", null, corrected.fields.poReference.value || "—"),
+                  h("dt", null, "Project / location"), h("dd", null, corrected.fields.projectOrLocation.value || "—"),
+                  h("dt", null, "Remarks"), h("dd", null, corrected.fields.remarks.value || "—"),
+                  h("dt", null, "Received by"), h("dd", null, corrected.fields.receivingAcknowledgement.value || "—")
+                )
+              ));
+            }
+
+            if (detail.items && detail.items.length) {
+              drawer.appendChild(h("div", { class: "card" },
+                h("h3", null, "Materials"),
+                h("table", null,
+                  h("thead", null, h("tr", null, h("th", null, "Item"), h("th", null, "Quantity"), h("th", null, "Match"), h("th", null, "Qty check"))),
+                  h("tbody", null, detail.items.map(function (item) {
+                    return h("tr", null,
+                      h("td", null, item.description || item.code || "—", item.poItemId ? h("div", { class: "muted" }, "PO item #" + item.poItemId) : null),
+                      h("td", null, (item.quantity === null ? "—" : item.quantity) + " " + (item.unit || "")),
+                      h("td", null, item.matchStatus + " " + Math.round(item.matchScore * 100) + "%"),
+                      h("td", null, item.quantityStatus)
+                    );
+                  }))
+                )
+              ));
+            }
+
+            if (detail.rawText) {
+              drawer.appendChild(h("div", { class: "card" },
+                h("h3", null, "Raw OCR text"),
+                h("pre", { style: "white-space: pre-wrap; font-size: 12px; margin: 0;" }, detail.rawText)
+              ));
+            }
+
+            overlay.appendChild(drawer);
+            root.replaceChildren(overlay);
+          }).catch(function (error) { showToast(error.message); });
+        }
+
+        function load() {
+          return Promise.all([
+            request("/api/deliveries"),
+            request("/api/purchase-orders")
+          ]).then(function (results) {
+            deliveries = results[0] || [];
+            purchaseOrders = results[1] || [];
+            renderStats();
+            renderDeliveries();
+            renderOrders();
+          }).catch(function (error) {
+            showToast("Could not load data: " + error.message);
+          });
+        }
+
+        document.getElementById("refresh").addEventListener("click", load);
+        load();
+      })();
+    </script>
+  </body>
+</html>

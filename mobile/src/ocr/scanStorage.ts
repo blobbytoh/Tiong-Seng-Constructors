@@ -3,6 +3,7 @@ interface BlobFs {
   exists(path: string): Promise<boolean>;
   mkdir(path: string): Promise<void>;
   cp(path: string, dest: string): Promise<void>;
+  readFile(path: string, encoding?: string): Promise<string>;
   writeFile(
     path: string,
     data: string,
@@ -15,9 +16,12 @@ export interface ScanPaths {
   imagePath: string;
   rawOcrPath: string;
   extractedPath: string;
+  verificationPath: string;
+  confirmationPath: string;
 }
 
-function getFs(): BlobFs {
+/** Lazy-load blob-util so a JS-only reload without native files does not crash. */
+export function getAppFileSystem(): BlobFs {
   let module: { default?: { fs?: BlobFs }; fs?: BlobFs };
   try {
     module = require('react-native-blob-util') as {
@@ -48,13 +52,13 @@ export function createScanId(now: number = Date.now()): string {
 /**
  * Copies the captured still image into the app document directory so it is
  * kept for verification. Returns the paths for the original image, raw OCR
- * JSON and extracted JSON.
+ * JSON, extracted JSON, verification JSON and confirmation JSON.
  */
 export async function prepareScanFiles(
   tempImagePath: string,
   scanId: string,
 ): Promise<ScanPaths> {
-  const fs = getFs();
+  const fs = getAppFileSystem();
   const root = `${fs.dirs.DocumentDir}/delivery-scans`;
   const directory = `${root}/${scanId}`;
   if (!(await fs.exists(root))) {
@@ -70,6 +74,8 @@ export async function prepareScanFiles(
     imagePath,
     rawOcrPath: `${directory}/ocr-raw.json`,
     extractedPath: `${directory}/extracted.json`,
+    verificationPath: `${directory}/verification.json`,
+    confirmationPath: `${directory}/confirmation.json`,
   };
 }
 
@@ -77,6 +83,12 @@ export async function writeJsonFile(
   path: string,
   value: unknown,
 ): Promise<void> {
-  const fs = getFs();
+  const fs = getAppFileSystem();
   await fs.writeFile(path, JSON.stringify(value, null, 2), 'utf8');
+}
+
+export async function readJsonFile<T>(path: string): Promise<T> {
+  const fs = getAppFileSystem();
+  const text = await fs.readFile(path, 'utf8');
+  return JSON.parse(text) as T;
 }

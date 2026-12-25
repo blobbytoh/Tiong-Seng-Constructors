@@ -1,10 +1,12 @@
-# Delivery Scanner — Mobile (Phases 1–5)
+# Delivery Scanner — Mobile (Phases 1–7)
 
-React Native app for the AR Delivery Order Scanning System. This repository
+React Native app for the AR Delivery Order Scanning System. This folder
 contains Phase 1 (continuous camera), Phase 2 (OpenCV document detection and
-automatic boundary), Phase 3 (continuous tracking), Phase 4 (Skia AR overlay)
-and Phase 5 (on-device OCR and structured extraction). PO matching, the
-backend, delivery confirmation and the web dashboard are not started.
+automatic boundary), Phase 3 (continuous tracking), Phase 4 (Skia AR overlay),
+Phase 5 (on-device OCR and structured extraction), Phase 6 (backend PO
+verification calls) and Phase 7 (review, correction, PO match display and
+delivery confirmation). The FastAPI backend and dashboard are in
+[`../backend`](../backend/README.md).
 
 ## What the app does
 
@@ -50,14 +52,32 @@ backend, delivery confirmation and the web dashboard are not started.
   specification, quantity, unit), remarks, receiving acknowledgements and
   other text. Missing values stay empty; text is not invented.
 - **Local storage:** for each scan, the app saves the original JPEG,
-  `ocr-raw.json` and `extracted.json` under
-  `DocumentDir/delivery-scans/<scanId>/`. Files stay on the device; nothing is
-  uploaded.
-- **HUD:** stream status, tracking status, tracking FPS, confidence, method,
-  orientation, aspect/skew, a pause/resume control and the OCR panel (phase,
-  status, extracted summary, warnings and actions). Pausing or leaving the
+  `ocr-raw.json`, `extracted.json`, `verification.json` and
+  `confirmation.json` under `DocumentDir/delivery-scans/<scanId>/`. Nothing is
+  uploaded until the employee confirms the delivery; then the corrected data
+  and original image go to the configured backend.
+- **Phase 6/7 — review page:** when OCR finishes, the app opens the **Check
+  delivery** page. It shows the original photo, the PO verification result
+  (matched PO, supplier, project, match score), the discrepancy and missing
+  information lists, and editable fields for DO number, supplier, delivery
+  date, PO reference, project/location, remarks and receiving
+  acknowledgement. Material lines are editable too; the employee can add or
+  remove items. After an edit, the page asks for a **Re-check PO match**.
+  **Confirm delivery** re-checks the edited data, requires the flag
+  acknowledgement when a PO match is uncertain or has discrepancies, sends
+  the corrected data and the original photo to the backend, and shows the
+  saved record status (`confirmed` or `flagged`). A **Server settings** row
+  lets the employee change the backend address; the address is saved in
+  `DocumentDir/scanner-settings.json`.
+- **HUD:** one combined status message at the top, a live strip with stream
+  FPS and document confidence that is always visible, and OCR feedback only
+  while it is relevant. The frame-processing details (frame size, latency,
+  processed/dropped counts, sample, target, tracking method, orientation,
+  aspect/skew, tracking FPS, pause/resume) are in a bottom drawer. The drawer
+  starts closed; tap its header to open or close it. Pausing or leaving the
   foreground stops frames and clears the overlay without unmounting the
-  camera.
+  camera. The review page pauses the stream and restarts it for the next
+  scan.
 
 ## Native module and dependencies
 
@@ -118,7 +138,15 @@ after `npm install`, and run `pod install` on iOS.
 | `src/components/DocumentBoundaryOverlay.tsx` | Skia canvas: dim mask, glow, boundary, corner brackets, guide frame and scan band. |
 | `src/components/overlayGeometry.ts` | Pure overlay path, corner-bracket and palette helpers. |
 | `src/components/OcrPanel.tsx` | OCR phase, status, extracted summary, warnings and manual actions. |
-| `src/components/ScannerHud.tsx` | Stream/tracking/OCR cards, metrics and pause/resume button. |
+| `src/components/ProcessingDrawer.tsx` | Collapsed-by-default bottom drawer with the frame-processing details. |
+| `src/components/ScannerHud.tsx` | Top status and live FPS/confidence strip, OCR feedback and the processing drawer. |
+| `src/screens/DeliveryReviewScreen.tsx` | Review and confirmation page with the photo, PO check, flags, editable fields and materials. |
+| `src/api/config.ts` | Default backend address, URL normalisation and validation. |
+| `src/api/client.ts` | `verifyDelivery` and `confirmDelivery` HTTP calls with clear errors. |
+| `src/api/types.ts` | Verification and delivery response types. |
+| `src/api/serverSettings.ts` | Loads and saves the backend address on the phone. |
+| `src/review/reviewDraft.ts` | Pure helpers: draft creation, validation, corrections, rebuilt extracted document. |
+| `src/review/useDeliveryReview.ts` | Review state, PO verification, re-check, confirmation and local result files. |
 | `src/components/ScannerGate.tsx` | Permission and missing-camera screens. |
 | `src/ocr/types.ts` | Structured delivery order, raw OCR and scan record types. |
 | `src/ocr/config.ts` | Auto-capture stability time, confidence, language, JPEG quality and storage folder. |
@@ -137,6 +165,13 @@ so the native Android/iOS builds, Skia rendering, ML Kit calls and camera
 tests were **not** run here. Prerequisites: Node 22.11 or newer, plus the
 React Native environment for Android and/or iOS. Use a physical phone;
 simulators usually have no usable rear camera.
+
+Start the backend first (see [`../backend/README.md`](../backend/README.md))
+so the review page can check POs and confirm deliveries. The default address
+is `http://10.0.2.2:8000` (Android emulator). On a physical phone, open
+**Server settings** on the review page and enter the computer's Wi-Fi address,
+for example `http://192.168.1.20:8000`. The phone and computer must be on the
+same network.
 
 ```sh
 cd mobile
@@ -179,8 +214,8 @@ npx react-native bundle --platform android --dev false \
   --assets-dest /tmp/tiong-assets
 ```
 
-Last local result: typecheck, lint, 12 Jest suites (65 tests) and the Android
-and iOS Metro bundles all passed.
+Last local result: typecheck, lint, 15 Jest suites (89 tests) and the Android
+and iOS Metro bundles all passed. The backend pytest suite passed 27 tests.
 
 ## What to check on the phone
 
@@ -198,27 +233,45 @@ and iOS Metro bundles all passed.
    on the periodic re-check. **Confidence**, **Orientation** and
    **Aspect / skew** update about ten times per second. The preview remains
    smooth.
-4. **Phase 4:** the outside of the page is dimmed; the boundary has a glow and
-   corner brackets; a scan band moves inside the page while the document is
-   being read. Colours and text change for searching, tracking, reacquiring,
-   lost and OCR active. The overlay stays aligned while the phone moves and
-   does not flicker when confidence dips briefly.
+4. **Phase 4 and HUD:** the outside of the page is dimmed; the boundary has a
+   glow and corner brackets; a scan band moves inside the page while the
+   document is being read. Colours and text change for searching, tracking,
+   reacquiring, lost and OCR active. The top strip shows stream FPS and
+   confidence at all times. The bottom **Frame processing** drawer starts
+   closed; tap the header to open and close it. The overlay stays aligned
+   while the phone moves and does not flicker when confidence dips briefly.
 5. **Phase 5:** hold a delivery order steady under good light. After about
    1.2 s of stable tracking the HUD shows **Capturing** then **Reading text**,
-   then **Extracted**. Check the summary and the saved files; on a debug build
-   inspect `DocumentDir/delivery-scans/<scanId>/` for `original.jpg`,
-   `ocr-raw.json` and `extracted.json`. Tap **Read document now** to force a
-   scan, **Try OCR again** after a failure, and **Scan next document** after a
-   good scan. Try more than one supplier layout and some blur or glare.
-6. **Recovery:** blur or partly cover the page. The status enters
+   then the app opens **Check delivery** with the extracted data. On a debug
+   build inspect `DocumentDir/delivery-scans/<scanId>/` for `original.jpg`,
+   `ocr-raw.json`, `extracted.json`, `verification.json` and
+   `confirmation.json`. Tap **Read document now** to force a scan and **Try
+   OCR again** after a failure. Try more than one supplier layout and some
+   blur or glare.
+6. **Review page and PO check (Phases 6–7):** with the backend running and
+   the server address set, the review page shows **Purchase order check**
+   with the matched PO, score and flags. Check that the photo, fields and
+   material rows show the document data. Correct a field, confirm that **Re-
+   check PO match** appears and that **Confirm delivery** is disabled until
+   the check runs again. Change a quantity to a wrong value and confirm that
+   the check shows a quantity discrepancy. If the server address is wrong,
+   the page shows **Could not check the purchase order**; open **Server
+   settings**, save the right address and tap **Try again**.
+7. **Confirmation:** for a clean match, tap **Confirm delivery**. The page
+   shows **Delivery confirmed**, a record number and the PO status. Check the
+   dashboard for the new record and updated PO quantities. For a delivery
+   with flags, the acknowledgement box appears and **Confirm delivery** stays
+   disabled until it is ticked; after confirming, the page shows **Delivery
+   saved for review**, and the dashboard can approve or reject it.
+8. **Recovery:** blur or partly cover the page. The status enters
    **Reacquiring document** and the orange boundary remains briefly; after the
    grace period it enters **Document lost** and the boundary disappears, then
    returns to **Searching for document**. Uncover the page to lock again.
-7. **Pause/background:** the boundary, status and pending OCR reset; returning
+9. **Pause/background:** the boundary, status and pending OCR reset; returning
    starts a fresh search.
-8. **Missing native module:** a JS-only reload without a native rebuild shows
-   **Document tracker unavailable** in the HUD instead of crashing. If OCR
-   native code is missing, the OCR panel shows a read error, not a crash.
+10. **Missing native module:** a JS-only reload without a native rebuild shows
+    **Document tracker unavailable** in the HUD instead of crashing. If OCR
+    native code is missing, the OCR panel shows a read error, not a crash.
 
 ## Design decisions and limits
 
@@ -248,13 +301,35 @@ and iOS Metro bundles all passed.
   stamps or other languages may be incomplete or wrong. Uncertain or missing
   fields are left blank or listed as warnings; always check the extracted
   data against the original image. OCR output depends on image clarity.
-- **Storage limits:** scans are saved only in the app's document folder on
-  the phone. There is no upload, database, sync or delete-all screen yet.
+- **Backend connection:** verification and confirmation need the FastAPI
+  backend on the same network. The review page shows a clear error with
+  **Try again** and **Server settings** when it cannot connect. The server
+  address is stored on the phone; there is no login or authentication token.
+  Debug Android builds allow local `http://` traffic. A release Android build
+  blocks cleartext HTTP, so use an HTTPS address for release builds. iOS
+  allows local networking (`NSAllowsLocalNetworking`).
+- **Confirmation rules:** the app re-checks the edited data before saving.
+  When the PO match is uncertain or has discrepancies, the employee must tick
+  the acknowledgement. The server still decides the final state
+  (`confirmed` or `flagged`), and a flagged delivery changes no PO
+  quantities until a reviewer approves it on the dashboard. Repeating a
+  submission for the same scan returns the same record.
+- **Review page limits:** there is no offline queue; confirmation requires a
+  reachable backend. The review page edits the extracted values and material
+  lines, but it does not crop or rotate the original photo. For safety the
+  form is locked while a confirmation is being saved.
+- **Storage limits:** local files stay in the app's document folder and are
+  not deleted by the app. There is no delete-all screen or sync queue.
 - **Not compiled or device-tested here:** Android/iOS native builds, OpenCV
-  loading, Skia overlay appearance, ML Kit runtime, storage writes, actual
-  detection/tracking quality, preview alignment and thermal behaviour remain
-  unverified. The checks here cover TypeScript, lint, Jest unit tests, the
-  Metro bundles and a synthetic Python/OpenCV check of the detector logic.
-- **Not implemented:** PO matching, invoice parsing, backend, PostgreSQL,
-  delivery confirmation, offline sync and the React web dashboard. They
-  belong to later phases.
+  loading, Skia overlay appearance, ML Kit runtime, storage writes, review
+  page layout and keyboard behaviour, actual detection/tracking quality,
+  preview alignment and thermal behaviour remain unverified. The checks here
+  cover TypeScript, lint, Jest unit tests, the Metro bundles and a synthetic
+  Python/OpenCV check of the detector logic. The backend was tested with
+  pytest and a live local HTTP check on SQLite.
+- **Dashboard:** no React web dashboard existed in the repository, so the
+  backend serves a small static dashboard at `/dashboard/` instead. It shows
+  delivery records, PO matches, discrepancies and PO progress, and lets a
+  reviewer approve or reject flagged deliveries.
+- **Not implemented:** invoice parsing, offline sync, authentication and a
+  PO management screen.

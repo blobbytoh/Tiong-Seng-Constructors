@@ -1,4 +1,5 @@
 import {
+  choosePrimaryStatus,
   getScannerStatus,
   type ScannerStatusInput,
 } from '../src/camera/scannerStatus';
@@ -117,5 +118,31 @@ describe('getScannerStatus', () => {
 
     expect(status.tone).toBe('wait');
     expect(status.title).toBe('Starting camera');
+  });
+});
+
+describe('choosePrimaryStatus', () => {
+  const streaming = {
+    tone: 'good' as const,
+    title: 'Streaming',
+    detail: 'Frame data is flowing to image analysis.',
+  };
+  const tracking = {
+    tone: 'good' as const,
+    title: 'Document locked',
+    detail: 'Tracking the boundary at 92% confidence.',
+  };
+  const paused = {
+    tone: 'muted' as const,
+    title: 'Stream paused',
+    detail: 'Tap Resume stream to continue scanning.',
+  };
+
+  it('shows the tracking message while the stream is live', () => {
+    expect(choosePrimaryStatus(streaming, tracking)).toBe(tracking);
+  });
+
+  it('shows a stream problem instead of the tracking message', () => {
+    expect(choosePrimaryStatus(paused, tracking)).toBe(paused);
   });
 });

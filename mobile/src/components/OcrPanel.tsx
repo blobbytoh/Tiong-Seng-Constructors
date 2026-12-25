@@ -35,7 +35,8 @@ const TONE_TEXT_COLORS: Record<ScannerTone, string> = {
 /**
  * Compact OCR feedback card. Shows OCR progress, the extracted summary, and
  * one context action. Kept small so the camera preview and AR overlay stay
- * visible. A full review screen belongs to a later phase.
+ * visible. When OCR finishes, the app opens the review page with the full
+ * document data.
  */
 export function OcrPanel({
   ocr,
