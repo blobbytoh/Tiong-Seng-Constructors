@@ -9,11 +9,17 @@
 
 // Forward declaration of `DocumentFrameResult` to properly resolve imports.
 namespace margelo::nitro::tiongseng::documenttracker { struct DocumentFrameResult; }
+// Forward declaration of `RectifyResult` to properly resolve imports.
+namespace margelo::nitro::tiongseng::documenttracker { struct RectifyResult; }
 
 #include "DocumentFrameResult.hpp"
 #include "JDocumentFrameResult.hpp"
 #include <string>
 #include <vector>
+#include "RectifyResult.hpp"
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include "JRectifyResult.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/JArrayBuffer.hpp>
 
@@ -58,6 +64,22 @@ namespace margelo::nitro::tiongseng::documenttracker {
   void JHybridDocumentTrackerSpec::reset() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("reset");
     method(_javaPart);
+  }
+  std::shared_ptr<Promise<RectifyResult>> JHybridDocumentTrackerSpec::rectifyDocument(const std::string& inputPath, const std::string& outputPath, const std::string& enhancedPath) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* inputPath */, jni::alias_ref<jni::JString> /* outputPath */, jni::alias_ref<jni::JString> /* enhancedPath */)>("rectifyDocument");
+    auto __result = method(_javaPart, jni::make_jstring(inputPath), jni::make_jstring(outputPath), jni::make_jstring(enhancedPath));
+    return [&]() {
+      auto __promise = Promise<RectifyResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JRectifyResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
 
 } // namespace margelo::nitro::tiongseng::documenttracker

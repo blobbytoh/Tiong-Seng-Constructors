@@ -3,6 +3,8 @@ package com.margelo.nitro.tiongseng.documenttracker
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Promise
+import java.io.File
 import org.opencv.android.OpenCVLoader
 import org.opencv.calib3d.Calib3d
 import org.opencv.core.Core
@@ -10,12 +12,15 @@ import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
 import org.opencv.core.MatOfFloat
+import org.opencv.core.MatOfInt
+import org.opencv.core.MatOfDouble
 import org.opencv.core.MatOfPoint
 import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Point
 import org.opencv.core.Scalar
 import org.opencv.core.Size
 import org.opencv.core.TermCriteria
+import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 import org.opencv.video.Video
 import kotlin.math.abs
@@ -23,6 +28,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
 /**
@@ -187,6 +193,290 @@ class HybridDocumentTracker : HybridDocumentTrackerSpec() {
       gray.release()
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Still-photo rectification for OCR
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Runs on a background coroutine. Not synchronized: it only reads the
+   * photo and calls the stateless detector, so the live tracker keeps going.
+   */
+  override fun rectifyDocument(
+    inputPath: String,
+    outputPath: String,
+    enhancedPath: String,
+  ): Promise<RectifyResult> = Promise.async {
+    rectifyBlocking(
+      stripFileScheme(inputPath),
+      stripFileScheme(outputPath),
+      stripFileScheme(enhancedPath),
+    )
+  }
+
+  /**
+   * Output size for a page of w x h: ML Kit's static-image API refuses files
+   * over 4 MP or 4096 px, so stay a little under both.
+   */
+  private fun fitForOcr(w: Double, h: Double): Pair<Int, Int> {
+    val scale = minOf(
+      1.0,
+      sqrt(OCR_MAX_PIXELS / (w * h)),
+      OCR_MAX_SIDE / max(w, h),
+    )
+    return Pair((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+  }
+
+  /** Write the colour page and its enhanced copy as JPEGs. */
+  private fun writePages(page: Mat, outputPath: String, enhancedPath: String): Boolean {
+    File(outputPath).parentFile?.mkdirs()
+    File(enhancedPath).parentFile?.mkdirs()
+    val jpeg = MatOfInt(Imgcodecs.IMWRITE_JPEG_QUALITY, 92)
+    try {
+      if (!Imgcodecs.imwrite(outputPath, page, jpeg)) {
+        return false
+      }
+      val enhanced = enhanceForOcr(page)
+      try {
+        return Imgcodecs.imwrite(enhancedPath, enhanced, jpeg)
+      } finally {
+        enhanced.release()
+      }
+    } finally {
+      jpeg.release()
+    }
+  }
+
+  private fun rectifyBlocking(
+    inputPath: String,
+    outputPath: String,
+    enhancedPath: String,
+  ): RectifyResult {
+    val startedNs = System.nanoTime()
+    fun fail(message: String) = RectifyResult(
+      ok = false,
+      error = message,
+      outputPath = "",
+      enhancedPath = "",
+      width = 0.0,
+      height = 0.0,
+      corners = DoubleArray(0),
+      confidence = 0.0,
+      sharpness = 0.0,
+      processingMs = elapsedMs(startedNs),
+    )
+
+    if (!openCvReady) {
+      return fail("OpenCV is not available.")
+    }
+    // imread applies the JPEG EXIF orientation, so pixels come out upright.
+    val color = Imgcodecs.imread(inputPath, Imgcodecs.IMREAD_COLOR)
+    if (color.empty()) {
+      color.release()
+      return fail("The photo could not be read.")
+    }
+    val gray = Mat()
+    val small = Mat()
+    val warped = Mat()
+    val transform = Mat()
+    try {
+      Imgproc.cvtColor(color, gray, Imgproc.COLOR_BGR2GRAY)
+      val photoW = gray.cols().toDouble()
+      val photoH = gray.rows().toDouble()
+      val scale = min(1.0, MAX_ANALYSIS_SIDE / max(photoW, photoH))
+      Imgproc.resize(
+        gray,
+        small,
+        Size((photoW * scale).roundToInt().toDouble(), (photoH * scale).roundToInt().toDouble()),
+        0.0,
+        0.0,
+        Imgproc.INTER_AREA,
+      )
+      // No page found: still write an upright copy of the whole photo,
+      // small enough for ML Kit, so the app can read it as a fallback.
+      fun fallback(message: String): RectifyResult {
+        val (fitW, fitH) = fitForOcr(photoW, photoH)
+        Imgproc.resize(color, warped, Size(fitW.toDouble(), fitH.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+        if (!writePages(warped, outputPath, enhancedPath)) {
+          return fail("$message The photo could not be saved.")
+        }
+        return RectifyResult(
+          ok = false,
+          error = message,
+          outputPath = outputPath,
+          enhancedPath = enhancedPath,
+          width = fitW.toDouble(),
+          height = fitH.toDouble(),
+          corners = DoubleArray(0),
+          confidence = 0.0,
+          sharpness = measureSharpness(warped),
+          processingMs = elapsedMs(startedNs),
+        )
+      }
+
+      val detection = detectDocument(small)
+        ?: return fallback("No document edge was found on the photo.")
+
+      // Back to full-resolution pixels, pushed out slightly so a corner
+      // estimate that is a few pixels inside the page does not cut text.
+      val full = detection.corners.map { Point(it.x / scale, it.y / scale) }
+      val cx = full.sumOf { it.x } / 4.0
+      val cy = full.sumOf { it.y } / 4.0
+      val corners = full.map {
+        Point(
+          (cx + (it.x - cx) * (1.0 + RECTIFY_MARGIN)).coerceIn(0.0, photoW - 1.0),
+          (cy + (it.y - cy) * (1.0 + RECTIFY_MARGIN)).coerceIn(0.0, photoH - 1.0),
+        )
+      }
+
+      val topW = hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y)
+      val bottomW = hypot(corners[2].x - corners[3].x, corners[2].y - corners[3].y)
+      val leftH = hypot(corners[3].x - corners[0].x, corners[3].y - corners[0].y)
+      val rightH = hypot(corners[2].x - corners[1].x, corners[2].y - corners[1].y)
+      val pageW = max(topW, bottomW)
+      val pageH = max(leftH, rightH)
+      if (pageW < 50.0 || pageH < 50.0) {
+        return fallback("The detected document is too small.")
+      }
+
+      // Keep the measured aspect, but snap to A4 or Letter when close.
+      var ratio = max(pageW, pageH) / min(pageW, pageH)
+      for (paper in PAPER_RATIOS) {
+        if (abs(ratio / paper - 1.0) < 0.05) {
+          ratio = paper
+          break
+        }
+      }
+      val longEdge = min(RECTIFY_LONG_EDGE, max(pageW, pageH) * RECTIFY_MAX_UPSCALE)
+      val shortEdge = longEdge / ratio
+      val (outW, outH) = fitForOcr(
+        if (pageW >= pageH) longEdge else shortEdge,
+        if (pageW >= pageH) shortEdge else longEdge,
+      )
+
+      val src = MatOfPoint2f(*corners.toTypedArray())
+      val dst = MatOfPoint2f(
+        Point(0.0, 0.0),
+        Point(outW - 1.0, 0.0),
+        Point(outW - 1.0, outH - 1.0),
+        Point(0.0, outH - 1.0),
+      )
+      try {
+        Imgproc.getPerspectiveTransform(src, dst).copyTo(transform)
+      } finally {
+        src.release()
+        dst.release()
+      }
+      Imgproc.warpPerspective(
+        color,
+        warped,
+        transform,
+        Size(outW.toDouble(), outH.toDouble()),
+        Imgproc.INTER_CUBIC,
+        Core.BORDER_REPLICATE,
+      )
+
+      val sharpness = measureSharpness(warped)
+      if (!writePages(warped, outputPath, enhancedPath)) {
+        return fail("The straightened page could not be saved.")
+      }
+
+      val flat = DoubleArray(8)
+      corners.forEachIndexed { index, point ->
+        flat[index * 2] = point.x
+        flat[index * 2 + 1] = point.y
+      }
+      return RectifyResult(
+        ok = true,
+        error = "",
+        outputPath = outputPath,
+        enhancedPath = enhancedPath,
+        width = outW.toDouble(),
+        height = outH.toDouble(),
+        corners = flat,
+        confidence = detection.confidence,
+        sharpness = sharpness,
+        processingMs = elapsedMs(startedNs),
+      )
+    } catch (error: Throwable) {
+      return fail("Rectification failed: ${error.message ?: error.javaClass.simpleName}")
+    } finally {
+      color.release()
+      gray.release()
+      small.release()
+      warped.release()
+      transform.release()
+    }
+  }
+
+  /** Variance of the Laplacian at a fixed size, so scores compare across photos. */
+  private fun measureSharpness(page: Mat): Double {
+    val gray = Mat()
+    val sized = Mat()
+    val laplacian = Mat()
+    val mean = MatOfDouble()
+    val std = MatOfDouble()
+    try {
+      Imgproc.cvtColor(page, gray, Imgproc.COLOR_BGR2GRAY)
+      val scale = SHARPNESS_LONG_EDGE / max(gray.cols(), gray.rows()).toDouble()
+      Imgproc.resize(gray, sized, Size(), scale, scale, Imgproc.INTER_AREA)
+      Imgproc.Laplacian(sized, laplacian, CvType.CV_64F)
+      Core.meanStdDev(laplacian, mean, std)
+      val deviation = std.toArray().firstOrNull() ?: 0.0
+      return deviation * deviation
+    } finally {
+      gray.release()
+      sized.release()
+      laplacian.release()
+      mean.release()
+      std.release()
+    }
+  }
+
+  /**
+   * Grayscale page for ML Kit: flatten shadows and uneven light, raise local
+   * contrast, then sharpen lightly. No thresholding, because ML Kit reads
+   * natural grey text better than a hard black-and-white image.
+   */
+  private fun enhanceForOcr(page: Mat): Mat {
+    val gray = Mat()
+    val grayF = Mat()
+    val background = Mat()
+    val flattened = Mat()
+    val flat8 = Mat()
+    val contrasted = Mat()
+    val blurred = Mat()
+    val output = Mat()
+    try {
+      Imgproc.cvtColor(page, gray, Imgproc.COLOR_BGR2GRAY)
+      gray.convertTo(grayF, CvType.CV_32F)
+      val sigma = max(gray.cols(), gray.rows()) / 40.0
+      Imgproc.GaussianBlur(grayF, background, Size(0.0, 0.0), sigma)
+      Core.max(background, Scalar(1.0), background)
+      // Divide out the lighting so paper becomes an even light grey.
+      Core.divide(grayF, background, flattened, PAPER_LEVEL)
+      flattened.convertTo(flat8, CvType.CV_8U)
+      val clahe = Imgproc.createCLAHE(2.0, Size(8.0, 8.0))
+      clahe.apply(flat8, contrasted)
+      Imgproc.GaussianBlur(contrasted, blurred, Size(0.0, 0.0), 1.0)
+      Core.addWeighted(contrasted, 1.5, blurred, -0.5, 0.0, output)
+      return output
+    } catch (error: Throwable) {
+      output.release()
+      throw error
+    } finally {
+      gray.release()
+      grayF.release()
+      background.release()
+      flattened.release()
+      flat8.release()
+      contrasted.release()
+      blurred.release()
+    }
+  }
+
+  private fun stripFileScheme(path: String): String =
+    if (path.startsWith("file://")) path.removePrefix("file://") else path
 
   // ---------------------------------------------------------------------------
   // Input conversion
@@ -1149,6 +1439,19 @@ class HybridDocumentTracker : HybridDocumentTrackerSpec() {
     private val openCvReady: Boolean by lazy { OpenCVLoader.initLocal() }
 
     private const val MAX_ANALYSIS_SIDE = 1024.0
+    /** Long edge of the straightened page. 10 pt text is then about 28 px. */
+    private const val RECTIFY_LONG_EDGE = 2400.0
+    // ML Kit static-image limits are 4,000,000 px and 4096 px per side.
+    private const val OCR_MAX_PIXELS = 3_800_000.0
+    private const val OCR_MAX_SIDE = 4000.0
+    /** Never enlarge the page by more than this, it only adds blur. */
+    private const val RECTIFY_MAX_UPSCALE = 1.5
+    /** Push detected corners outward by this fraction of the page size. */
+    private const val RECTIFY_MARGIN = 0.006
+    private const val SHARPNESS_LONG_EDGE = 1200.0
+    private const val PAPER_LEVEL = 235.0
+    /** A4 (sqrt 2) and US Letter (11 / 8.5). */
+    private val PAPER_RATIOS = doubleArrayOf(1.4142, 1.2941)
     private const val MIN_AREA_RATIO = 0.06
     private const val MAX_AREA_RATIO = 0.985
     private const val MIN_QUAD_FILL = 0.58

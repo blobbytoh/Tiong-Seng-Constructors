@@ -1,0 +1,1384 @@
+{
+ "width": 1240,
+ "height": 1754,
+ "text": "Mandai Ready Mix Concrete Pte Ltd\n45 Mandai Estate #01-02, Singapore 729920 Tel: 64728366\nDELIVERY ORDER\nDO No\nMRM-DO-2026-9516\nDeliver To\nWoodlands Health Campus Car Park\nS/N\nItem Code\nDescription\n1\nOPC-50\nOrdinary Portland Cement 50kg\n2\nRMC-C32\nReady mixed concrete Grade C32/40\n3\nRB-T16-12\nHigh tensile rebar T16 x 12m\n4\nBLK-100\nLightweight concrete block 100mm\n5\nWP-20L\nWaterproofing membrane primer 20L\n6\nPVC-110\nuPVC drainage pipe 110mm x 3m\nRemarks: Please call the site supervisor 30 minutes before arrival.\nReceived the above goods in good order and condition.\nReceived by: ____________________\nDate\nVehicle No\nDate: ______________\nSAMPLE - NOT A REAL DOCUMENT\n11.08.2026\nGBA5225X\nQty\nUnit\n80\nBAG\n9\nM3\n80\nPCS\n300\nNOS\n8\nPAIL\n16\nLEN",
+ "blocks": [
+  {
+   "text": "Mandai Ready Mix Concrete Pte Ltd",
+   "lines": [
+    {
+     "text": "Mandai Ready Mix Concrete Pte Ltd",
+     "corners": [
+      {
+       "x": 80,
+       "y": 70
+      },
+      {
+       "x": 588,
+       "y": 70
+      },
+      {
+       "x": 588,
+       "y": 103
+      },
+      {
+       "x": 80,
+       "y": 103
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "45 Mandai Estate #01-02, Singapore 729920 Tel: 64728366",
+   "lines": [
+    {
+     "text": "45 Mandai Estate #01-02, Singapore 729920 Tel: 64728366",
+     "corners": [
+      {
+       "x": 80,
+       "y": 110
+      },
+      {
+       "x": 512,
+       "y": 110
+      },
+      {
+       "x": 512,
+       "y": 127
+      },
+      {
+       "x": 80,
+       "y": 127
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DELIVERY ORDER",
+   "lines": [
+    {
+     "text": "DELIVERY ORDER",
+     "corners": [
+      {
+       "x": 80,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 200
+      },
+      {
+       "x": 80,
+       "y": 200
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DO No",
+   "lines": [
+    {
+     "text": "DO No",
+     "corners": [
+      {
+       "x": 93,
+       "y": 236
+      },
+      {
+       "x": 152,
+       "y": 236
+      },
+      {
+       "x": 152,
+       "y": 257
+      },
+      {
+       "x": 93,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "MRM-DO-2026-9516",
+   "lines": [
+    {
+     "text": "MRM-DO-2026-9516",
+     "corners": [
+      {
+       "x": 330,
+       "y": 236
+      },
+      {
+       "x": 508,
+       "y": 236
+      },
+      {
+       "x": 508,
+       "y": 257
+      },
+      {
+       "x": 330,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Deliver To",
+   "lines": [
+    {
+     "text": "Deliver To",
+     "corners": [
+      {
+       "x": 93,
+       "y": 279
+      },
+      {
+       "x": 183,
+       "y": 279
+      },
+      {
+       "x": 183,
+       "y": 300
+      },
+      {
+       "x": 93,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Woodlands Health Campus Car Park",
+   "lines": [
+    {
+     "text": "Woodlands Health Campus Car Park",
+     "corners": [
+      {
+       "x": 330,
+       "y": 279
+      },
+      {
+       "x": 642,
+       "y": 279
+      },
+      {
+       "x": 642,
+       "y": 300
+      },
+      {
+       "x": 330,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "S/N",
+   "lines": [
+    {
+     "text": "S/N",
+     "corners": [
+      {
+       "x": 91,
+       "y": 356
+      },
+      {
+       "x": 121,
+       "y": 356
+      },
+      {
+       "x": 121,
+       "y": 376
+      },
+      {
+       "x": 91,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Item Code",
+   "lines": [
+    {
+     "text": "Item Code",
+     "corners": [
+      {
+       "x": 184,
+       "y": 356
+      },
+      {
+       "x": 271,
+       "y": 356
+      },
+      {
+       "x": 271,
+       "y": 376
+      },
+      {
+       "x": 184,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Description",
+   "lines": [
+    {
+     "text": "Description",
+     "corners": [
+      {
+       "x": 384,
+       "y": 356
+      },
+      {
+       "x": 483,
+       "y": 356
+      },
+      {
+       "x": 483,
+       "y": 376
+      },
+      {
+       "x": 384,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "1",
+   "lines": [
+    {
+     "text": "1",
+     "corners": [
+      {
+       "x": 91,
+       "y": 396
+      },
+      {
+       "x": 101,
+       "y": 396
+      },
+      {
+       "x": 101,
+       "y": 416
+      },
+      {
+       "x": 91,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "OPC-50",
+   "lines": [
+    {
+     "text": "OPC-50",
+     "corners": [
+      {
+       "x": 184,
+       "y": 396
+      },
+      {
+       "x": 249,
+       "y": 396
+      },
+      {
+       "x": 249,
+       "y": 416
+      },
+      {
+       "x": 184,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Ordinary Portland Cement 50kg",
+   "lines": [
+    {
+     "text": "Ordinary Portland Cement 50kg",
+     "corners": [
+      {
+       "x": 384,
+       "y": 396
+      },
+      {
+       "x": 637,
+       "y": 396
+      },
+      {
+       "x": 637,
+       "y": 416
+      },
+      {
+       "x": 384,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "2",
+   "lines": [
+    {
+     "text": "2",
+     "corners": [
+      {
+       "x": 91,
+       "y": 436
+      },
+      {
+       "x": 101,
+       "y": 436
+      },
+      {
+       "x": 101,
+       "y": 456
+      },
+      {
+       "x": 91,
+       "y": 456
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "RMC-C32",
+   "lines": [
+    {
+     "text": "RMC-C32",
+     "corners": [
+      {
+       "x": 184,
+       "y": 436
+      },
+      {
+       "x": 264,
+       "y": 436
+      },
+      {
+       "x": 264,
+       "y": 456
+      },
+      {
+       "x": 184,
+       "y": 456
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Ready mixed concrete Grade C32/40",
+   "lines": [
+    {
+     "text": "Ready mixed concrete Grade C32/40",
+     "corners": [
+      {
+       "x": 384,
+       "y": 436
+      },
+      {
+       "x": 681,
+       "y": 436
+      },
+      {
+       "x": 681,
+       "y": 456
+      },
+      {
+       "x": 384,
+       "y": 456
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "3",
+   "lines": [
+    {
+     "text": "3",
+     "corners": [
+      {
+       "x": 91,
+       "y": 476
+      },
+      {
+       "x": 101,
+       "y": 476
+      },
+      {
+       "x": 101,
+       "y": 496
+      },
+      {
+       "x": 91,
+       "y": 496
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "RB-T16-12",
+   "lines": [
+    {
+     "text": "RB-T16-12",
+     "corners": [
+      {
+       "x": 184,
+       "y": 476
+      },
+      {
+       "x": 272,
+       "y": 476
+      },
+      {
+       "x": 272,
+       "y": 496
+      },
+      {
+       "x": 184,
+       "y": 496
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "High tensile rebar T16 x 12m",
+   "lines": [
+    {
+     "text": "High tensile rebar T16 x 12m",
+     "corners": [
+      {
+       "x": 384,
+       "y": 476
+      },
+      {
+       "x": 615,
+       "y": 476
+      },
+      {
+       "x": 615,
+       "y": 496
+      },
+      {
+       "x": 384,
+       "y": 496
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "4",
+   "lines": [
+    {
+     "text": "4",
+     "corners": [
+      {
+       "x": 91,
+       "y": 516
+      },
+      {
+       "x": 101,
+       "y": 516
+      },
+      {
+       "x": 101,
+       "y": 536
+      },
+      {
+       "x": 91,
+       "y": 536
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BLK-100",
+   "lines": [
+    {
+     "text": "BLK-100",
+     "corners": [
+      {
+       "x": 184,
+       "y": 516
+      },
+      {
+       "x": 254,
+       "y": 516
+      },
+      {
+       "x": 254,
+       "y": 536
+      },
+      {
+       "x": 184,
+       "y": 536
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Lightweight concrete block 100mm",
+   "lines": [
+    {
+     "text": "Lightweight concrete block 100mm",
+     "corners": [
+      {
+       "x": 384,
+       "y": 516
+      },
+      {
+       "x": 661,
+       "y": 516
+      },
+      {
+       "x": 661,
+       "y": 536
+      },
+      {
+       "x": 384,
+       "y": 536
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "5",
+   "lines": [
+    {
+     "text": "5",
+     "corners": [
+      {
+       "x": 91,
+       "y": 556
+      },
+      {
+       "x": 101,
+       "y": 556
+      },
+      {
+       "x": 101,
+       "y": 576
+      },
+      {
+       "x": 91,
+       "y": 576
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "WP-20L",
+   "lines": [
+    {
+     "text": "WP-20L",
+     "corners": [
+      {
+       "x": 184,
+       "y": 556
+      },
+      {
+       "x": 249,
+       "y": 556
+      },
+      {
+       "x": 249,
+       "y": 576
+      },
+      {
+       "x": 184,
+       "y": 576
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Waterproofing membrane primer 20L",
+   "lines": [
+    {
+     "text": "Waterproofing membrane primer 20L",
+     "corners": [
+      {
+       "x": 384,
+       "y": 556
+      },
+      {
+       "x": 679,
+       "y": 556
+      },
+      {
+       "x": 679,
+       "y": 576
+      },
+      {
+       "x": 384,
+       "y": 576
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "6",
+   "lines": [
+    {
+     "text": "6",
+     "corners": [
+      {
+       "x": 91,
+       "y": 596
+      },
+      {
+       "x": 101,
+       "y": 596
+      },
+      {
+       "x": 101,
+       "y": 616
+      },
+      {
+       "x": 91,
+       "y": 616
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PVC-110",
+   "lines": [
+    {
+     "text": "PVC-110",
+     "corners": [
+      {
+       "x": 184,
+       "y": 596
+      },
+      {
+       "x": 256,
+       "y": 596
+      },
+      {
+       "x": 256,
+       "y": 616
+      },
+      {
+       "x": 184,
+       "y": 616
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "uPVC drainage pipe 110mm x 3m",
+   "lines": [
+    {
+     "text": "uPVC drainage pipe 110mm x 3m",
+     "corners": [
+      {
+       "x": 384,
+       "y": 596
+      },
+      {
+       "x": 653,
+       "y": 596
+      },
+      {
+       "x": 653,
+       "y": 616
+      },
+      {
+       "x": 384,
+       "y": 616
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+   "lines": [
+    {
+     "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 657
+      },
+      {
+       "x": 613,
+       "y": 657
+      },
+      {
+       "x": 613,
+       "y": 677
+      },
+      {
+       "x": 80,
+       "y": 677
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received the above goods in good order and condition.",
+   "lines": [
+    {
+     "text": "Received the above goods in good order and condition.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 728
+      },
+      {
+       "x": 497,
+       "y": 728
+      },
+      {
+       "x": 497,
+       "y": 747
+      },
+      {
+       "x": 80,
+       "y": 747
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received by: ____________________",
+   "lines": [
+    {
+     "text": "Received by: ____________________",
+     "corners": [
+      {
+       "x": 80,
+       "y": 808
+      },
+      {
+       "x": 372,
+       "y": 808
+      },
+      {
+       "x": 372,
+       "y": 827
+      },
+      {
+       "x": 80,
+       "y": 827
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date",
+   "lines": [
+    {
+     "text": "Date",
+     "corners": [
+      {
+       "x": 776,
+       "y": 236
+      },
+      {
+       "x": 817,
+       "y": 236
+      },
+      {
+       "x": 817,
+       "y": 257
+      },
+      {
+       "x": 776,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Vehicle No",
+   "lines": [
+    {
+     "text": "Vehicle No",
+     "corners": [
+      {
+       "x": 776,
+       "y": 279
+      },
+      {
+       "x": 872,
+       "y": 279
+      },
+      {
+       "x": 872,
+       "y": 300
+      },
+      {
+       "x": 776,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date: ______________",
+   "lines": [
+    {
+     "text": "Date: ______________",
+     "corners": [
+      {
+       "x": 492,
+       "y": 808
+      },
+      {
+       "x": 670,
+       "y": 808
+      },
+      {
+       "x": 670,
+       "y": 827
+      },
+      {
+       "x": 492,
+       "y": 827
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SAMPLE - NOT A REAL DOCUMENT",
+   "lines": [
+    {
+     "text": "SAMPLE - NOT A REAL DOCUMENT",
+     "corners": [
+      {
+       "x": 869,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 40
+      },
+      {
+       "x": 869,
+       "y": 40
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "11.08.2026",
+   "lines": [
+    {
+     "text": "11.08.2026",
+     "corners": [
+      {
+       "x": 1013,
+       "y": 236
+      },
+      {
+       "x": 1107,
+       "y": 236
+      },
+      {
+       "x": 1107,
+       "y": 257
+      },
+      {
+       "x": 1013,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "GBA5225X",
+   "lines": [
+    {
+     "text": "GBA5225X",
+     "corners": [
+      {
+       "x": 1013,
+       "y": 279
+      },
+      {
+       "x": 1108,
+       "y": 279
+      },
+      {
+       "x": 1108,
+       "y": 300
+      },
+      {
+       "x": 1013,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Qty",
+   "lines": [
+    {
+     "text": "Qty",
+     "corners": [
+      {
+       "x": 967,
+       "y": 356
+      },
+      {
+       "x": 997,
+       "y": 356
+      },
+      {
+       "x": 997,
+       "y": 376
+      },
+      {
+       "x": 967,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Unit",
+   "lines": [
+    {
+     "text": "Unit",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 356
+      },
+      {
+       "x": 1095,
+       "y": 356
+      },
+      {
+       "x": 1095,
+       "y": 376
+      },
+      {
+       "x": 1060,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "80",
+   "lines": [
+    {
+     "text": "80",
+     "corners": [
+      {
+       "x": 967,
+       "y": 396
+      },
+      {
+       "x": 987,
+       "y": 396
+      },
+      {
+       "x": 987,
+       "y": 416
+      },
+      {
+       "x": 967,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BAG",
+   "lines": [
+    {
+     "text": "BAG",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 396
+      },
+      {
+       "x": 1098,
+       "y": 396
+      },
+      {
+       "x": 1098,
+       "y": 416
+      },
+      {
+       "x": 1060,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "9",
+   "lines": [
+    {
+     "text": "9",
+     "corners": [
+      {
+       "x": 967,
+       "y": 436
+      },
+      {
+       "x": 977,
+       "y": 436
+      },
+      {
+       "x": 977,
+       "y": 456
+      },
+      {
+       "x": 967,
+       "y": 456
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "M3",
+   "lines": [
+    {
+     "text": "M3",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 436
+      },
+      {
+       "x": 1085,
+       "y": 436
+      },
+      {
+       "x": 1085,
+       "y": 456
+      },
+      {
+       "x": 1060,
+       "y": 456
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "80",
+   "lines": [
+    {
+     "text": "80",
+     "corners": [
+      {
+       "x": 967,
+       "y": 476
+      },
+      {
+       "x": 987,
+       "y": 476
+      },
+      {
+       "x": 987,
+       "y": 496
+      },
+      {
+       "x": 967,
+       "y": 496
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 476
+      },
+      {
+       "x": 1097,
+       "y": 476
+      },
+      {
+       "x": 1097,
+       "y": 496
+      },
+      {
+       "x": 1060,
+       "y": 496
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "300",
+   "lines": [
+    {
+     "text": "300",
+     "corners": [
+      {
+       "x": 967,
+       "y": 516
+      },
+      {
+       "x": 997,
+       "y": 516
+      },
+      {
+       "x": 997,
+       "y": 536
+      },
+      {
+       "x": 967,
+       "y": 536
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "NOS",
+   "lines": [
+    {
+     "text": "NOS",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 516
+      },
+      {
+       "x": 1099,
+       "y": 516
+      },
+      {
+       "x": 1099,
+       "y": 536
+      },
+      {
+       "x": 1060,
+       "y": 536
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "8",
+   "lines": [
+    {
+     "text": "8",
+     "corners": [
+      {
+       "x": 967,
+       "y": 556
+      },
+      {
+       "x": 977,
+       "y": 556
+      },
+      {
+       "x": 977,
+       "y": 576
+      },
+      {
+       "x": 967,
+       "y": 576
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PAIL",
+   "lines": [
+    {
+     "text": "PAIL",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 556
+      },
+      {
+       "x": 1098,
+       "y": 556
+      },
+      {
+       "x": 1098,
+       "y": 576
+      },
+      {
+       "x": 1060,
+       "y": 576
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "16",
+   "lines": [
+    {
+     "text": "16",
+     "corners": [
+      {
+       "x": 967,
+       "y": 596
+      },
+      {
+       "x": 987,
+       "y": 596
+      },
+      {
+       "x": 987,
+       "y": 616
+      },
+      {
+       "x": 967,
+       "y": 616
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "LEN",
+   "lines": [
+    {
+     "text": "LEN",
+     "corners": [
+      {
+       "x": 1060,
+       "y": 596
+      },
+      {
+       "x": 1095,
+       "y": 596
+      },
+      {
+       "x": 1095,
+       "y": 616
+      },
+      {
+       "x": 1060,
+       "y": 616
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  }
+ ]
+}

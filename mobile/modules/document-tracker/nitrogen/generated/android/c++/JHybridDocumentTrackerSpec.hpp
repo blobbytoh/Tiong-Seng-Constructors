@@ -56,6 +56,7 @@ namespace margelo::nitro::tiongseng::documenttracker {
     // Methods
     DocumentFrameResult processFrame(const std::shared_ptr<ArrayBuffer>& luma, double width, double height, double bytesPerRow, double timestampMs) override;
     void reset() override;
+    std::shared_ptr<Promise<RectifyResult>> rectifyDocument(const std::string& inputPath, const std::string& outputPath, const std::string& enhancedPath) override;
 
   private:
     jni::global_ref<JHybridDocumentTrackerSpec::JavaPart> _javaPart;

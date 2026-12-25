@@ -21,6 +21,7 @@ repository:
 | Phase 6 — FastAPI backend integration and PO matching | Implemented in [`backend/`](backend/); Python tests and a live HTTP check pass |
 | Phase 7 — delivery confirmation workflow and dashboard | Implemented in `mobile/` and `backend/`; Python tests pass; phone test not run here |
 | Scanner UI revision | Bottom processing drawer, always-visible top FPS and confidence, and a review page after OCR are implemented |
+| OCR accuracy pass | Manual scan button, burst capture, native page straightening, layout and table reconstruction, two-photo fusion, server AI check (Gemini) and an evaluation set; native build and phone test not run here |
 
 The original brief asked to reuse an existing FastAPI backend, PostgreSQL
 database and React web dashboard, but none existed in the repository. The
@@ -45,6 +46,60 @@ discrepancies, submit the confirmed delivery, store the original document,
 extracted data and verification result, update the delivery and PO statuses,
 flag discrepancies for further review, and expose the records in the web
 dashboard.
+
+## OCR pipeline and accuracy
+
+Capture starts only when the employee taps the scan button, which is enabled
+while the document boundary is locked. A scan has two stages, so the
+employee only holds the phone still for about a second.
+
+**Quick check** (the phone is held on the page):
+
+1. takes one photo and straightens it natively (crop, de-skew, contrast).
+   Only if it is blurry or no page was found is a second photo taken; if
+   both are blurry the app says "Image is blurry";
+2. runs ML Kit on the straightened page;
+3. rebuilds rows, label/value pairs and table columns from the line
+   positions, then parses the delivery order fields;
+4. looks the DO number up on the backend
+   (`GET /api/deliveries/lookup?doNumber=...&supplier=...`). DO numbers are
+   compared without case, spaces or punctuation; the supplier separates two
+   suppliers that reuse a number.
+
+The result is drawn as an AR label on the page's top edge, which follows the
+page as it moves: **PROCESSED** (green), **NEEDS REVIEW** (amber, saved but
+flagged for the office), **REJECTED** (red), **UNPROCESSED** (orange), **DO
+NUMBER UNCLEAR** or **CAN'T CHECK - OFFLINE** (grey). The label clears when
+the page leaves the view. For unprocessed, unclear and offline results a
+small card (not a blocking dialog) asks **Process** or **Not now**.
+
+**Processing** (only after Process; the phone can be lowered):
+
+5. sends the photo already taken to the backend (`POST /api/ocr/extract`), where Gemini
+   checks and fills the result. Values the AI reads that are not in the OCR
+   text, and values where the phone and the AI disagree, are flagged for
+   review. If the server is offline, the phone's result is used and the
+   review page says so;
+6. opens the review page. Confirming a DO that another scan already saved is
+   refused (`409`, code `duplicate_do`), so "Process anyway" on an unclear DO
+   number cannot create a duplicate.
+
+**Privacy:** step 5 sends the delivery order image and its text to Google's
+Gemini API. Set `OCR_LLM_ENABLED=false` in `backend/.env` to keep everything
+on the phone and your server.
+
+The evaluation set is in [`tools/ocr-eval/`](tools/ocr-eval/):
+`python tools/ocr-eval/generate_samples.py` renders 12 fictional sample DOs
+(PNG for printing and scanning, plus truth and line-layout JSON).
+
+- `cd mobile && npx jest ocrAccuracy` scores the on-device layout and parser
+  steps. It uses the rendered text and positions, so camera and ML Kit
+  errors are not included.
+- `cd backend && pytest -m llm tests/test_ocr_extract_eval.py -s` scores the
+  AI step and calls the real API.
+- To score real phone scans, use **Export scan** on the review page (dev
+  builds only), `adb pull` the folder into
+  `mobile/__tests__/fixtures/ocr/device/<name>/`, and add a `truth.json`.
 
 ## Run the system
 

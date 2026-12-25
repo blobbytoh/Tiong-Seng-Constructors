@@ -809,6 +809,195 @@ bool detectDocument(const cv::Mat& gray, DetectionResult& best) {
   return true;
 }
 
+// ---- Still-photo rectification for OCR (mirrors the Kotlin version) ----
+
+constexpr double kRectifyLongEdge = 2400.0;
+// ML Kit static-image limits are 4,000,000 px and 4096 px per side.
+constexpr double kOcrMaxPixels = 3800000.0;
+constexpr double kOcrMaxSide = 4000.0;
+constexpr double kRectifyMaxUpscale = 1.5;
+constexpr double kRectifyMargin = 0.006;
+constexpr double kSharpnessLongEdge = 1200.0;
+constexpr double kPaperLevel = 235.0;
+constexpr double kPaperRatios[] = {1.4142, 1.2941};
+
+std::string stripFileScheme(const std::string& path) {
+  const std::string scheme = "file://";
+  return path.rfind(scheme, 0) == 0 ? path.substr(scheme.size()) : path;
+}
+
+double measureSharpness(const cv::Mat& page) {
+  cv::Mat gray;
+  cv::cvtColor(page, gray, cv::COLOR_BGR2GRAY);
+  const double scale = kSharpnessLongEdge / std::max(gray.cols, gray.rows);
+  cv::Mat sized;
+  cv::resize(gray, sized, cv::Size(), scale, scale, cv::INTER_AREA);
+  cv::Mat laplacian;
+  cv::Laplacian(sized, laplacian, CV_64F);
+  cv::Scalar mean;
+  cv::Scalar deviation;
+  cv::meanStdDev(laplacian, mean, deviation);
+  return deviation[0] * deviation[0];
+}
+
+cv::Mat enhanceForOcr(const cv::Mat& page) {
+  cv::Mat gray;
+  cv::cvtColor(page, gray, cv::COLOR_BGR2GRAY);
+  cv::Mat grayF;
+  gray.convertTo(grayF, CV_32F);
+  const double sigma = std::max(gray.cols, gray.rows) / 40.0;
+  cv::Mat background;
+  cv::GaussianBlur(grayF, background, cv::Size(0, 0), sigma);
+  background = cv::max(background, 1.0);
+  cv::Mat flattened;
+  cv::divide(grayF, background, flattened, kPaperLevel);
+  cv::Mat flat8;
+  flattened.convertTo(flat8, CV_8U);
+  cv::Mat contrasted;
+  cv::createCLAHE(2.0, cv::Size(8, 8))->apply(flat8, contrasted);
+  cv::Mat blurred;
+  cv::GaussianBlur(contrasted, blurred, cv::Size(0, 0), 1.0);
+  cv::Mat output;
+  cv::addWeighted(contrasted, 1.5, blurred, -0.5, 0.0, output);
+  return output;
+}
+
+// Output size for a page of w x h that stays under ML Kit's limits.
+cv::Size fitForOcr(double w, double h) {
+  const double scale = std::min(
+      {1.0, std::sqrt(kOcrMaxPixels / (w * h)), kOcrMaxSide / std::max(w, h)});
+  return cv::Size(std::max(1, static_cast<int>(w * scale)),
+                  std::max(1, static_cast<int>(h * scale)));
+}
+
+bool writePages(const cv::Mat& page, const std::string& outputPath,
+                const std::string& enhancedPath) {
+  const std::vector<int> jpeg = {cv::IMWRITE_JPEG_QUALITY, 92};
+  return cv::imwrite(outputPath, page, jpeg) &&
+         cv::imwrite(enhancedPath, enhanceForOcr(page), jpeg);
+}
+
+RectifyResult rectifyBlocking(
+    const std::string& inputPath,
+    const std::string& outputPath,
+    const std::string& enhancedPath) {
+  const auto started = std::chrono::steady_clock::now();
+  auto fail = [&](const std::string& message) {
+    return RectifyResult(
+        false, message, "", "", 0.0, 0.0, {}, 0.0, 0.0, elapsedMs(started));
+  };
+
+  try {
+    // imread applies the JPEG EXIF orientation, so pixels come out upright.
+    cv::Mat color = cv::imread(inputPath, cv::IMREAD_COLOR);
+    if (color.empty()) {
+      return fail("The photo could not be read.");
+    }
+    cv::Mat gray;
+    cv::cvtColor(color, gray, cv::COLOR_BGR2GRAY);
+    const double photoW = gray.cols;
+    const double photoH = gray.rows;
+    const double scale = std::min(1.0, kMaxAnalysisSide / std::max(photoW, photoH));
+    cv::Mat small;
+    cv::resize(
+        gray,
+        small,
+        cv::Size(static_cast<int>(std::round(photoW * scale)),
+                 static_cast<int>(std::round(photoH * scale))),
+        0.0,
+        0.0,
+        cv::INTER_AREA);
+
+    // No page found: still write an upright copy of the whole photo, small
+    // enough for ML Kit, so the app can read it as a fallback.
+    auto fallback = [&](const std::string& message) {
+      const cv::Size fit = fitForOcr(photoW, photoH);
+      cv::Mat resized;
+      cv::resize(color, resized, fit, 0.0, 0.0, cv::INTER_AREA);
+      if (!writePages(resized, outputPath, enhancedPath)) {
+        return fail(message + " The photo could not be saved.");
+      }
+      return RectifyResult(
+          false, message, outputPath, enhancedPath, static_cast<double>(fit.width),
+          static_cast<double>(fit.height), {}, 0.0, measureSharpness(resized),
+          elapsedMs(started));
+    };
+
+    DetectionResult detection;
+    if (!detectDocument(small, detection) || detection.corners.size() != 4) {
+      return fallback("No document edge was found on the photo.");
+    }
+
+    std::vector<cv::Point2f> corners;
+    double cx = 0.0;
+    double cy = 0.0;
+    for (const auto& point : detection.corners) {
+      cx += point.x / scale / 4.0;
+      cy += point.y / scale / 4.0;
+    }
+    for (const auto& point : detection.corners) {
+      const double x = cx + (point.x / scale - cx) * (1.0 + kRectifyMargin);
+      const double y = cy + (point.y / scale - cy) * (1.0 + kRectifyMargin);
+      corners.emplace_back(
+          static_cast<float>(std::clamp(x, 0.0, photoW - 1.0)),
+          static_cast<float>(std::clamp(y, 0.0, photoH - 1.0)));
+    }
+
+    const double pageW = std::max(pointDistance(corners[0], corners[1]),
+                                  pointDistance(corners[3], corners[2]));
+    const double pageH = std::max(pointDistance(corners[0], corners[3]),
+                                  pointDistance(corners[1], corners[2]));
+    if (pageW < 50.0 || pageH < 50.0) {
+      return fallback("The detected document is too small.");
+    }
+
+    double ratio = std::max(pageW, pageH) / std::min(pageW, pageH);
+    for (const double paper : kPaperRatios) {
+      if (std::abs(ratio / paper - 1.0) < 0.05) {
+        ratio = paper;
+        break;
+      }
+    }
+    const double longEdge =
+        std::min(kRectifyLongEdge, std::max(pageW, pageH) * kRectifyMaxUpscale);
+    const double shortEdge = longEdge / ratio;
+    const cv::Size out = fitForOcr(pageW >= pageH ? longEdge : shortEdge,
+                                   pageW >= pageH ? shortEdge : longEdge);
+    const int outW = out.width;
+    const int outH = out.height;
+
+    const std::vector<cv::Point2f> target = {
+        {0.0F, 0.0F},
+        {static_cast<float>(outW - 1), 0.0F},
+        {static_cast<float>(outW - 1), static_cast<float>(outH - 1)},
+        {0.0F, static_cast<float>(outH - 1)},
+    };
+    const cv::Mat transform = cv::getPerspectiveTransform(corners, target);
+    cv::Mat warped;
+    cv::warpPerspective(
+        color, warped, transform, cv::Size(outW, outH), cv::INTER_CUBIC,
+        cv::BORDER_REPLICATE);
+
+    const double sharpness = measureSharpness(warped);
+    if (!writePages(warped, outputPath, enhancedPath)) {
+      return fail("The straightened page could not be saved.");
+    }
+
+    std::vector<double> flat;
+    flat.reserve(8);
+    for (const auto& point : corners) {
+      flat.push_back(point.x);
+      flat.push_back(point.y);
+    }
+    return RectifyResult(
+        true, "", outputPath, enhancedPath, static_cast<double>(outW),
+        static_cast<double>(outH), flat, detection.confidence, sharpness,
+        elapsedMs(started));
+  } catch (const std::exception& error) {
+    return fail(std::string("Rectification failed: ") + error.what());
+  }
+}
+
 } // namespace
 
 struct HybridDocumentTracker::Impl {
@@ -836,6 +1025,20 @@ HybridDocumentTracker::~HybridDocumentTracker() = default;
 void HybridDocumentTracker::reset() {
   std::lock_guard<std::mutex> lock(impl_->mutex);
   impl_->clear();
+}
+
+// Runs on a Nitro background thread. It does not take the tracking mutex: it
+// only reads the photo and calls the stateless detector.
+std::shared_ptr<Promise<RectifyResult>> HybridDocumentTracker::rectifyDocument(
+    const std::string& inputPath,
+    const std::string& outputPath,
+    const std::string& enhancedPath) {
+  return Promise<RectifyResult>::async(
+      [input = stripFileScheme(inputPath),
+       output = stripFileScheme(outputPath),
+       enhanced = stripFileScheme(enhancedPath)]() {
+        return rectifyBlocking(input, output, enhanced);
+      });
 }
 
 DocumentFrameResult HybridDocumentTracker::processFrame(

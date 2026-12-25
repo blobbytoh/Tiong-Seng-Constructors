@@ -45,6 +45,12 @@ export async function recognizeDocumentImage(
       invertColors: false,
     });
   } catch (error) {
-    throw new Error(`Text recognition failed: ${messageOf(error)}`);
+    const message = messageOf(error);
+    if (/4 ?MP|4,?096/i.test(message)) {
+      throw new Error(
+        'The photo is too large for text recognition. Rebuild the app so the page is resized before reading.',
+      );
+    }
+    throw new Error(`Text recognition failed: ${message}`);
   }
 }

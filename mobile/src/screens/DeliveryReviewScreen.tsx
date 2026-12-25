@@ -11,7 +11,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { VerificationResult } from '../api/types';
-import type { StoredScan } from '../ocr/types';
+import { exportScanForTesting } from '../ocr/exportScan';
+import type {
+  AiExtractionOutcome,
+  ExtractionSource,
+  StoredScan,
+} from '../ocr/types';
 import {
   REVIEW_FIELD_KEYS,
   REVIEW_FIELD_LABELS,
@@ -51,6 +56,31 @@ function matchTitle(result: VerificationResult): string {
   return 'No purchase order match';
 }
 
+const SOURCE_LABEL: Record<ExtractionSource, string | null> = {
+  device: null,
+  llm: 'AI',
+  both: 'Phone + AI',
+};
+
+/** Text for the banner about the server's AI check, or null for old scans. */
+export function aiNoticeText(outcome: AiExtractionOutcome | undefined): string | null {
+  if (outcome === undefined) {
+    return null;
+  }
+  switch (outcome.status) {
+    case 'improved':
+      return 'Read on the phone and checked by AI on the server.';
+    case 'offline':
+      return 'Offline result: the server could not be reached. Please check all fields.';
+    case 'unavailable':
+      return 'Phone-only result: the AI check is turned off on the server. Please check all fields.';
+    default:
+      return `Phone-only result: the AI check failed${
+        outcome.message ? ` (${outcome.message})` : ''
+      }. Please check all fields.`;
+  }
+}
+
 function fileUri(path: string): string {
   return path.startsWith('file://') ? path : `file://${path}`;
 }
@@ -69,6 +99,7 @@ export function DeliveryReviewScreen({
   const [imageFailed, setImageFailed] = useState(false);
   const [isEditingServer, setIsEditingServer] = useState(false);
   const [serverInput, setServerInput] = useState(controller.serverUrl);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isEditingServer) {
@@ -115,7 +146,10 @@ export function DeliveryReviewScreen({
     controller.draftIssues.length === 0 &&
     (!result.requiresReview || controller.acknowledged);
 
-  const imageUri = useMemo(() => fileUri(scan.imagePath), [scan.imagePath]);
+  // Show the straightened page when there is one; the original stays saved.
+  const shownImagePath = scan.rectifiedImagePath ?? scan.imagePath;
+  const imageUri = useMemo(() => fileUri(shownImagePath), [shownImagePath]);
+  const aiNotice = aiNoticeText(scan.aiExtraction);
   const headerDetail = `DO ${
     scan.extracted.fields.doNumber.value ?? 'not found'
   } · ${scan.extracted.fields.deliveryDate.value ?? 'no date'}`;
@@ -173,6 +207,46 @@ export function DeliveryReviewScreen({
             />
           )}
         </View>
+
+        {__DEV__ ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setExportMessage('Exporting…');
+              exportScanForTesting(scan)
+                .then(folder => setExportMessage(`Saved to ${folder}`))
+                .catch(error =>
+                  setExportMessage(
+                    `Export failed: ${error instanceof Error ? error.message : String(error)}`,
+                  ),
+                );
+            }}
+            style={styles.linkButton}
+            testID="export-scan">
+            <Text style={styles.linkText}>
+              {exportMessage ?? 'Export scan for OCR testing (dev build)'}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {aiNotice !== null ? (
+          <View
+            style={
+              scan.aiExtraction?.status === 'improved'
+                ? styles.aiInfoBox
+                : styles.staleBox
+            }
+            testID="ai-extraction-notice">
+            <Text
+              style={
+                scan.aiExtraction?.status === 'improved'
+                  ? styles.helperText
+                  : styles.staleText
+              }>
+              {aiNotice}
+            </Text>
+          </View>
+        ) : null}
 
         <View style={styles.card} testID="verification-card">
           <Text style={styles.cardTitle}>Purchase order check</Text>
@@ -364,24 +438,43 @@ export function DeliveryReviewScreen({
               : originalField.needsReview
                 ? 'Check'
                 : null;
+            const sourceLabel = SOURCE_LABEL[originalField.source ?? 'device'];
+            // When the phone and the AI disagree, the server keeps both reads.
+            const disagreement = originalField.needsReview
+              ? (originalField.evidence ?? []).filter(line =>
+                  /^(Phone|AI) read:/.test(line),
+                )
+              : [];
             return (
               <View key={key} style={styles.fieldBlock}>
                 <View style={styles.fieldHeader}>
                   <Text style={styles.fieldLabel}>
                     {REVIEW_FIELD_LABELS[key]}
                   </Text>
-                  {badge !== null ? (
-                    <Text
-                      style={[
-                        styles.badge,
-                        badge === 'Check'
-                          ? styles.badgeWarn
-                          : styles.badgeMuted,
-                      ]}>
-                      {badge}
-                    </Text>
-                  ) : null}
+                  <View style={styles.materialHeaderRight}>
+                    {!wasMissing && sourceLabel !== null ? (
+                      <Text style={[styles.badge, styles.badgeMuted]}>
+                        {sourceLabel}
+                      </Text>
+                    ) : null}
+                    {badge !== null ? (
+                      <Text
+                        style={[
+                          styles.badge,
+                          badge === 'Check'
+                            ? styles.badgeWarn
+                            : styles.badgeMuted,
+                        ]}>
+                        {badge}
+                      </Text>
+                    ) : null}
+                  </View>
                 </View>
+                {disagreement.length > 0 ? (
+                  <Text style={styles.staleText}>
+                    {disagreement.join(' · ')}
+                  </Text>
+                ) : null}
                 <TextInput
                   value={controller.draft.fields[key as ReviewFieldKey]}
                   onChangeText={value =>
@@ -863,6 +956,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: 8,
     marginTop: 10,
+    padding: 10,
+  },
+  aiInfoBox: {
+    backgroundColor: 'rgba(148, 163, 184, 0.08)',
+    borderColor: 'rgba(148, 163, 184, 0.3)',
+    borderRadius: 10,
+    borderWidth: 1,
     padding: 10,
   },
   staleText: {

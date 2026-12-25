@@ -16,6 +16,7 @@ namespace margelo::nitro::tiongseng::documenttracker {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("processFrame", &HybridDocumentTrackerSpec::processFrame);
       prototype.registerHybridMethod("reset", &HybridDocumentTrackerSpec::reset);
+      prototype.registerHybridMethod("rectifyDocument", &HybridDocumentTrackerSpec::rectifyDocument);
     });
   }
 

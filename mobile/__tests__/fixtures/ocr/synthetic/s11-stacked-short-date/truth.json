@@ -1,0 +1,49 @@
+{
+  "id": "s11-stacked-short-date",
+  "fields": {
+    "doNumber": "PES-DO-2026-5046",
+    "supplierName": "Pioneer Electrical Supplies Pte Ltd",
+    "deliveryDate": "2026-02-14",
+    "poReference": "PO-TSC-80034",
+    "projectOrLocation": "Jurong Lake District Office Tower B"
+  },
+  "materials": [
+    {
+      "description": "Self drilling screw M10 x 25",
+      "code": "SC-M10",
+      "quantity": 12,
+      "unit": "BOX"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 10,
+      "unit": "LEN"
+    },
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "Ordinary Portland Cement 50kg",
+      "code": "OPC-50",
+      "quantity": 150,
+      "unit": "BAG"
+    },
+    {
+      "description": "Hex bolt M12 x 75 c/w nut and washer",
+      "code": "SB-M12",
+      "quantity": 6,
+      "unit": "BOX"
+    }
+  ],
+  "variant": {
+    "template": "stacked",
+    "dateText": "14-FEB-26",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

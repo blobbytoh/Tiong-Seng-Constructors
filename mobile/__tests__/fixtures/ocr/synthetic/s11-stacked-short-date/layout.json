@@ -1,0 +1,1249 @@
+{
+ "width": 1240,
+ "height": 1754,
+ "text": "Pioneer Electrical Supplies Pte Ltd\n62 Pioneer Road North, Singapore 628505 Tel: 63451848\nDELIVERY ORDER\nDELIVERY ORDER #\nPES-DO-2026-5046\nSITE\nJurong Lake District Office Tower B\nS/N\nItem Code\nDescription\n1\nSC-M10\nSelf drilling screw M10 x 25\n2\nPVC-110\nuPVC drainage pipe 110mm x 3m\n3\nBRC-A10\nBRC wire mesh A10 2.4m x 4.8m\n4\nOPC-50\nOrdinary Portland Cement 50kg\n5\nSB-M12\nHex bolt M12 x 75 c/w nut and washer\nRemarks: Please call the site supervisor 30 minutes before arrival.\nReceived the above goods in good order and condition.\nReceived by: ____________________\nDATE\nPO NO\n14-FEB-26\nPO-TSC-80034\nDate: ______________\nSAMPLE - NOT A REAL DOCUMENT\nQty\nUnit\n12\nBOX\n10\nLEN\n50\nPCS\n150\nBAG\n6\nBOX",
+ "blocks": [
+  {
+   "text": "Pioneer Electrical Supplies Pte Ltd",
+   "lines": [
+    {
+     "text": "Pioneer Electrical Supplies Pte Ltd",
+     "corners": [
+      {
+       "x": 80,
+       "y": 70
+      },
+      {
+       "x": 575,
+       "y": 70
+      },
+      {
+       "x": 575,
+       "y": 103
+      },
+      {
+       "x": 80,
+       "y": 103
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "62 Pioneer Road North, Singapore 628505 Tel: 63451848",
+   "lines": [
+    {
+     "text": "62 Pioneer Road North, Singapore 628505 Tel: 63451848",
+     "corners": [
+      {
+       "x": 80,
+       "y": 110
+      },
+      {
+       "x": 497,
+       "y": 110
+      },
+      {
+       "x": 497,
+       "y": 127
+      },
+      {
+       "x": 80,
+       "y": 127
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DELIVERY ORDER",
+   "lines": [
+    {
+     "text": "DELIVERY ORDER",
+     "corners": [
+      {
+       "x": 80,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 200
+      },
+      {
+       "x": 80,
+       "y": 200
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DELIVERY ORDER #",
+   "lines": [
+    {
+     "text": "DELIVERY ORDER #",
+     "corners": [
+      {
+       "x": 80,
+       "y": 225
+      },
+      {
+       "x": 230,
+       "y": 225
+      },
+      {
+       "x": 230,
+       "y": 240
+      },
+      {
+       "x": 80,
+       "y": 240
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PES-DO-2026-5046",
+   "lines": [
+    {
+     "text": "PES-DO-2026-5046",
+     "corners": [
+      {
+       "x": 80,
+       "y": 244
+      },
+      {
+       "x": 268,
+       "y": 244
+      },
+      {
+       "x": 268,
+       "y": 267
+      },
+      {
+       "x": 80,
+       "y": 267
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SITE",
+   "lines": [
+    {
+     "text": "SITE",
+     "corners": [
+      {
+       "x": 80,
+       "y": 294
+      },
+      {
+       "x": 115,
+       "y": 294
+      },
+      {
+       "x": 115,
+       "y": 309
+      },
+      {
+       "x": 80,
+       "y": 309
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Jurong Lake District Office Tower B",
+   "lines": [
+    {
+     "text": "Jurong Lake District Office Tower B",
+     "corners": [
+      {
+       "x": 80,
+       "y": 313
+      },
+      {
+       "x": 407,
+       "y": 313
+      },
+      {
+       "x": 407,
+       "y": 336
+      },
+      {
+       "x": 80,
+       "y": 336
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "S/N",
+   "lines": [
+    {
+     "text": "S/N",
+     "corners": [
+      {
+       "x": 91,
+       "y": 381
+      },
+      {
+       "x": 121,
+       "y": 381
+      },
+      {
+       "x": 121,
+       "y": 401
+      },
+      {
+       "x": 91,
+       "y": 401
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Item Code",
+   "lines": [
+    {
+     "text": "Item Code",
+     "corners": [
+      {
+       "x": 183,
+       "y": 381
+      },
+      {
+       "x": 270,
+       "y": 381
+      },
+      {
+       "x": 270,
+       "y": 401
+      },
+      {
+       "x": 183,
+       "y": 401
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Description",
+   "lines": [
+    {
+     "text": "Description",
+     "corners": [
+      {
+       "x": 379,
+       "y": 381
+      },
+      {
+       "x": 478,
+       "y": 381
+      },
+      {
+       "x": 478,
+       "y": 401
+      },
+      {
+       "x": 379,
+       "y": 401
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "1",
+   "lines": [
+    {
+     "text": "1",
+     "corners": [
+      {
+       "x": 91,
+       "y": 421
+      },
+      {
+       "x": 101,
+       "y": 421
+      },
+      {
+       "x": 101,
+       "y": 441
+      },
+      {
+       "x": 91,
+       "y": 441
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SC-M10",
+   "lines": [
+    {
+     "text": "SC-M10",
+     "corners": [
+      {
+       "x": 183,
+       "y": 421
+      },
+      {
+       "x": 249,
+       "y": 421
+      },
+      {
+       "x": 249,
+       "y": 441
+      },
+      {
+       "x": 183,
+       "y": 441
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Self drilling screw M10 x 25",
+   "lines": [
+    {
+     "text": "Self drilling screw M10 x 25",
+     "corners": [
+      {
+       "x": 379,
+       "y": 421
+      },
+      {
+       "x": 598,
+       "y": 421
+      },
+      {
+       "x": 598,
+       "y": 441
+      },
+      {
+       "x": 379,
+       "y": 441
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "2",
+   "lines": [
+    {
+     "text": "2",
+     "corners": [
+      {
+       "x": 91,
+       "y": 461
+      },
+      {
+       "x": 101,
+       "y": 461
+      },
+      {
+       "x": 101,
+       "y": 481
+      },
+      {
+       "x": 91,
+       "y": 481
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PVC-110",
+   "lines": [
+    {
+     "text": "PVC-110",
+     "corners": [
+      {
+       "x": 183,
+       "y": 461
+      },
+      {
+       "x": 255,
+       "y": 461
+      },
+      {
+       "x": 255,
+       "y": 481
+      },
+      {
+       "x": 183,
+       "y": 481
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "uPVC drainage pipe 110mm x 3m",
+   "lines": [
+    {
+     "text": "uPVC drainage pipe 110mm x 3m",
+     "corners": [
+      {
+       "x": 379,
+       "y": 461
+      },
+      {
+       "x": 648,
+       "y": 461
+      },
+      {
+       "x": 648,
+       "y": 481
+      },
+      {
+       "x": 379,
+       "y": 481
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "3",
+   "lines": [
+    {
+     "text": "3",
+     "corners": [
+      {
+       "x": 91,
+       "y": 501
+      },
+      {
+       "x": 101,
+       "y": 501
+      },
+      {
+       "x": 101,
+       "y": 521
+      },
+      {
+       "x": 91,
+       "y": 521
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC-A10",
+   "lines": [
+    {
+     "text": "BRC-A10",
+     "corners": [
+      {
+       "x": 183,
+       "y": 501
+      },
+      {
+       "x": 260,
+       "y": 501
+      },
+      {
+       "x": 260,
+       "y": 521
+      },
+      {
+       "x": 183,
+       "y": 521
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC wire mesh A10 2.4m x 4.8m",
+   "lines": [
+    {
+     "text": "BRC wire mesh A10 2.4m x 4.8m",
+     "corners": [
+      {
+       "x": 379,
+       "y": 501
+      },
+      {
+       "x": 644,
+       "y": 501
+      },
+      {
+       "x": 644,
+       "y": 521
+      },
+      {
+       "x": 379,
+       "y": 521
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "4",
+   "lines": [
+    {
+     "text": "4",
+     "corners": [
+      {
+       "x": 91,
+       "y": 541
+      },
+      {
+       "x": 101,
+       "y": 541
+      },
+      {
+       "x": 101,
+       "y": 561
+      },
+      {
+       "x": 91,
+       "y": 561
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "OPC-50",
+   "lines": [
+    {
+     "text": "OPC-50",
+     "corners": [
+      {
+       "x": 183,
+       "y": 541
+      },
+      {
+       "x": 249,
+       "y": 541
+      },
+      {
+       "x": 249,
+       "y": 561
+      },
+      {
+       "x": 183,
+       "y": 561
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Ordinary Portland Cement 50kg",
+   "lines": [
+    {
+     "text": "Ordinary Portland Cement 50kg",
+     "corners": [
+      {
+       "x": 379,
+       "y": 541
+      },
+      {
+       "x": 632,
+       "y": 541
+      },
+      {
+       "x": 632,
+       "y": 561
+      },
+      {
+       "x": 379,
+       "y": 561
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "5",
+   "lines": [
+    {
+     "text": "5",
+     "corners": [
+      {
+       "x": 91,
+       "y": 581
+      },
+      {
+       "x": 101,
+       "y": 581
+      },
+      {
+       "x": 101,
+       "y": 601
+      },
+      {
+       "x": 91,
+       "y": 601
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SB-M12",
+   "lines": [
+    {
+     "text": "SB-M12",
+     "corners": [
+      {
+       "x": 183,
+       "y": 581
+      },
+      {
+       "x": 249,
+       "y": 581
+      },
+      {
+       "x": 249,
+       "y": 601
+      },
+      {
+       "x": 183,
+       "y": 601
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Hex bolt M12 x 75 c/w nut and washer",
+   "lines": [
+    {
+     "text": "Hex bolt M12 x 75 c/w nut and washer",
+     "corners": [
+      {
+       "x": 379,
+       "y": 581
+      },
+      {
+       "x": 684,
+       "y": 581
+      },
+      {
+       "x": 684,
+       "y": 601
+      },
+      {
+       "x": 379,
+       "y": 601
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+   "lines": [
+    {
+     "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 642
+      },
+      {
+       "x": 613,
+       "y": 642
+      },
+      {
+       "x": 613,
+       "y": 662
+      },
+      {
+       "x": 80,
+       "y": 662
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received the above goods in good order and condition.",
+   "lines": [
+    {
+     "text": "Received the above goods in good order and condition.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 713
+      },
+      {
+       "x": 497,
+       "y": 713
+      },
+      {
+       "x": 497,
+       "y": 732
+      },
+      {
+       "x": 80,
+       "y": 732
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received by: ____________________",
+   "lines": [
+    {
+     "text": "Received by: ____________________",
+     "corners": [
+      {
+       "x": 80,
+       "y": 793
+      },
+      {
+       "x": 372,
+       "y": 793
+      },
+      {
+       "x": 372,
+       "y": 812
+      },
+      {
+       "x": 80,
+       "y": 812
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DATE",
+   "lines": [
+    {
+     "text": "DATE",
+     "corners": [
+      {
+       "x": 440,
+       "y": 225
+      },
+      {
+       "x": 480,
+       "y": 225
+      },
+      {
+       "x": 480,
+       "y": 240
+      },
+      {
+       "x": 440,
+       "y": 240
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PO NO",
+   "lines": [
+    {
+     "text": "PO NO",
+     "corners": [
+      {
+       "x": 800,
+       "y": 225
+      },
+      {
+       "x": 849,
+       "y": 225
+      },
+      {
+       "x": 849,
+       "y": 240
+      },
+      {
+       "x": 800,
+       "y": 240
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "14-FEB-26",
+   "lines": [
+    {
+     "text": "14-FEB-26",
+     "corners": [
+      {
+       "x": 440,
+       "y": 244
+      },
+      {
+       "x": 542,
+       "y": 244
+      },
+      {
+       "x": 542,
+       "y": 267
+      },
+      {
+       "x": 440,
+       "y": 267
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PO-TSC-80034",
+   "lines": [
+    {
+     "text": "PO-TSC-80034",
+     "corners": [
+      {
+       "x": 800,
+       "y": 244
+      },
+      {
+       "x": 945,
+       "y": 244
+      },
+      {
+       "x": 945,
+       "y": 267
+      },
+      {
+       "x": 800,
+       "y": 267
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date: ______________",
+   "lines": [
+    {
+     "text": "Date: ______________",
+     "corners": [
+      {
+       "x": 492,
+       "y": 793
+      },
+      {
+       "x": 670,
+       "y": 793
+      },
+      {
+       "x": 670,
+       "y": 812
+      },
+      {
+       "x": 492,
+       "y": 812
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SAMPLE - NOT A REAL DOCUMENT",
+   "lines": [
+    {
+     "text": "SAMPLE - NOT A REAL DOCUMENT",
+     "corners": [
+      {
+       "x": 869,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 40
+      },
+      {
+       "x": 869,
+       "y": 40
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Qty",
+   "lines": [
+    {
+     "text": "Qty",
+     "corners": [
+      {
+       "x": 970,
+       "y": 381
+      },
+      {
+       "x": 1000,
+       "y": 381
+      },
+      {
+       "x": 1000,
+       "y": 401
+      },
+      {
+       "x": 970,
+       "y": 401
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Unit",
+   "lines": [
+    {
+     "text": "Unit",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 381
+      },
+      {
+       "x": 1098,
+       "y": 381
+      },
+      {
+       "x": 1098,
+       "y": 401
+      },
+      {
+       "x": 1063,
+       "y": 401
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "12",
+   "lines": [
+    {
+     "text": "12",
+     "corners": [
+      {
+       "x": 970,
+       "y": 421
+      },
+      {
+       "x": 991,
+       "y": 421
+      },
+      {
+       "x": 991,
+       "y": 441
+      },
+      {
+       "x": 970,
+       "y": 441
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BOX",
+   "lines": [
+    {
+     "text": "BOX",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 421
+      },
+      {
+       "x": 1101,
+       "y": 421
+      },
+      {
+       "x": 1101,
+       "y": 441
+      },
+      {
+       "x": 1063,
+       "y": 441
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "10",
+   "lines": [
+    {
+     "text": "10",
+     "corners": [
+      {
+       "x": 970,
+       "y": 461
+      },
+      {
+       "x": 991,
+       "y": 461
+      },
+      {
+       "x": 991,
+       "y": 481
+      },
+      {
+       "x": 970,
+       "y": 481
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "LEN",
+   "lines": [
+    {
+     "text": "LEN",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 461
+      },
+      {
+       "x": 1098,
+       "y": 461
+      },
+      {
+       "x": 1098,
+       "y": 481
+      },
+      {
+       "x": 1063,
+       "y": 481
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "50",
+   "lines": [
+    {
+     "text": "50",
+     "corners": [
+      {
+       "x": 970,
+       "y": 501
+      },
+      {
+       "x": 991,
+       "y": 501
+      },
+      {
+       "x": 991,
+       "y": 521
+      },
+      {
+       "x": 970,
+       "y": 521
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 501
+      },
+      {
+       "x": 1100,
+       "y": 501
+      },
+      {
+       "x": 1100,
+       "y": 521
+      },
+      {
+       "x": 1063,
+       "y": 521
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "150",
+   "lines": [
+    {
+     "text": "150",
+     "corners": [
+      {
+       "x": 970,
+       "y": 541
+      },
+      {
+       "x": 1001,
+       "y": 541
+      },
+      {
+       "x": 1001,
+       "y": 561
+      },
+      {
+       "x": 970,
+       "y": 561
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BAG",
+   "lines": [
+    {
+     "text": "BAG",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 541
+      },
+      {
+       "x": 1101,
+       "y": 541
+      },
+      {
+       "x": 1101,
+       "y": 561
+      },
+      {
+       "x": 1063,
+       "y": 561
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "6",
+   "lines": [
+    {
+     "text": "6",
+     "corners": [
+      {
+       "x": 970,
+       "y": 581
+      },
+      {
+       "x": 980,
+       "y": 581
+      },
+      {
+       "x": 980,
+       "y": 601
+      },
+      {
+       "x": 970,
+       "y": 601
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BOX",
+   "lines": [
+    {
+     "text": "BOX",
+     "corners": [
+      {
+       "x": 1063,
+       "y": 581
+      },
+      {
+       "x": 1101,
+       "y": 581
+      },
+      {
+       "x": 1101,
+       "y": 601
+      },
+      {
+       "x": 1063,
+       "y": 601
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  }
+ ]
+}

@@ -113,6 +113,15 @@ export interface DeliverySummary {
   createdAt: string;
 }
 
+/** Whether a DO number was already saved (GET /api/deliveries/lookup). */
+export type LookupStatus = 'processed' | 'needs_review' | 'rejected' | 'unprocessed';
+
+export interface DeliveryLookup {
+  status: LookupStatus;
+  doNumber: string | null;
+  delivery: DeliverySummary | null;
+}
+
 export interface DeliveryDetail extends DeliverySummary {
   projectOrLocation: string | null;
   matchedPoSupplier: string | null;

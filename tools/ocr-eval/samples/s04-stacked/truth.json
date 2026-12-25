@@ -1,0 +1,43 @@
+{
+  "id": "s04-stacked",
+  "fields": {
+    "doNumber": "STB-DO-2026-9148",
+    "supplierName": "Senoko Timber & Board Pte Ltd",
+    "deliveryDate": "2026-06-08",
+    "poReference": "PO-TSC-83247",
+    "projectOrLocation": "Bayshore Park Condominium Phase 2"
+  },
+  "materials": [
+    {
+      "description": "Scaffold tube 48.3mm x 6m galvanised",
+      "code": "SCF-TUBE",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 22,
+      "unit": "LEN"
+    },
+    {
+      "description": "Expansion joint filler board 20mm",
+      "code": "EXP-JNT",
+      "quantity": 25,
+      "unit": "PCS"
+    },
+    {
+      "description": "Hex bolt M12 x 75 c/w nut and washer",
+      "code": "SB-M12",
+      "quantity": 4,
+      "unit": "BOX"
+    }
+  ],
+  "variant": {
+    "template": "stacked",
+    "dateText": "Jun 8, 2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "s08-stamp",
+  "fields": {
+    "doNumber": "TBS-DO-2026-1527",
+    "supplierName": "Tuas Bay Steel Trading Pte Ltd",
+    "deliveryDate": "2026-03-10",
+    "poReference": "PO-TSC-87836",
+    "projectOrLocation": "Punggol North Primary School Extension"
+  },
+  "materials": [
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "GI pipe 25mm x 6m class B",
+      "code": "GI-25",
+      "quantity": 18,
+      "unit": "LEN"
+    },
+    {
+      "description": "High tensile rebar T16 x 12m",
+      "code": "RB-T16-12",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "Lightweight concrete block 100mm",
+      "code": "BLK-100",
+      "quantity": 600,
+      "unit": "NOS"
+    },
+    {
+      "description": "Ready mixed concrete Grade C32/40",
+      "code": "RMC-C32",
+      "quantity": 9,
+      "unit": "M3"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "10 Mar 2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": true
+  }
+}

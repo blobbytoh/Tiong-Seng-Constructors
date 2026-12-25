@@ -12,6 +12,7 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -37,6 +38,10 @@ abstract class HybridDocumentTrackerSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun reset(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun rectifyDocument(inputPath: String, outputPath: String, enhancedPath: String): Promise<RectifyResult>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

@@ -1,0 +1,61 @@
+{
+  "id": "s06-landscape",
+  "fields": {
+    "doNumber": "CFH-DO-2026-8915",
+    "supplierName": "Changi Fasteners & Hardware Pte Ltd",
+    "deliveryDate": "2026-09-14",
+    "poReference": "PO-TSC-62316",
+    "projectOrLocation": "Sengkang Community Club Upgrading"
+  },
+  "materials": [
+    {
+      "description": "Washed river sand",
+      "code": "SAND-W",
+      "quantity": 8,
+      "unit": "TON"
+    },
+    {
+      "description": "Waterproofing membrane primer 20L",
+      "code": "WP-20L",
+      "quantity": 3,
+      "unit": "PAIL"
+    },
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 20,
+      "unit": "PCS"
+    },
+    {
+      "description": "GI pipe 25mm x 6m class B",
+      "code": "GI-25",
+      "quantity": 36,
+      "unit": "LEN"
+    },
+    {
+      "description": "High tensile rebar T16 x 12m",
+      "code": "RB-T16-12",
+      "quantity": 80,
+      "unit": "PCS"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 22,
+      "unit": "LEN"
+    },
+    {
+      "description": "Non-shrink cementitious grout 25kg",
+      "code": "GRT-25",
+      "quantity": 20,
+      "unit": "BAG"
+    }
+  ],
+  "variant": {
+    "template": "landscape",
+    "dateText": "14 Sep 2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

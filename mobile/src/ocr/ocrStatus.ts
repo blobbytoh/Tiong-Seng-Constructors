@@ -76,7 +76,25 @@ export function getOcrStatus({
       return {
         tone: 'wait',
         title: 'Reading document',
-        detail: 'ML Kit is extracting text. The camera stays live.',
+        detail: 'Reading the DO number. Almost done, keep the page in view.',
+      };
+    case 'checking':
+      return {
+        tone: 'wait',
+        title: 'Checking DO',
+        detail: 'Asking the server whether this DO was already processed.',
+      };
+    case 'status':
+      return {
+        tone: 'good',
+        title: 'DO checked',
+        detail: 'The label on the page shows its status.',
+      };
+    case 'processing':
+      return {
+        tone: 'wait',
+        title: 'Processing DO',
+        detail: 'Reading all details. You can lower the phone.',
       };
     case 'done':
       if (scan !== null) {
@@ -99,7 +117,7 @@ export function getOcrStatus({
     return {
       tone: 'wait',
       title: 'Ready to read document',
-      detail: 'Hold steady. OCR runs automatically when the boundary is stable.',
+      detail: 'Document locked. Tap the scan button to read it.',
     };
   }
   return {

@@ -23,11 +23,16 @@ class ApiModel(BaseModel):
 # ---- Extracted delivery order (same shape as the mobile app) ----
 
 
+ExtractionSource = Literal["device", "llm", "both"]
+
+
 class ExtractedField(ApiModel):
     value: str | None = None
     confidence: float = 0.0
     needs_review: bool = False
     evidence: list[str] = Field(default_factory=list)
+    # Which reader produced the value. None for older clients.
+    source: ExtractionSource | None = None
 
 
 class ExtractedFields(ApiModel):
@@ -50,6 +55,7 @@ class ExtractedMaterial(ApiModel):
     raw_text: str = ""
     confidence: float = 0.0
     needs_review: bool = False
+    source: ExtractionSource | None = None
 
 
 class ExtractedDocument(ApiModel):
@@ -181,6 +187,17 @@ class DeliverySummary(ApiModel):
     po_update_applied: bool
     document_available: bool
     created_at: str
+
+
+LookupStatus = Literal["processed", "needs_review", "rejected", "unprocessed"]
+
+
+class DeliveryLookup(ApiModel):
+    """Whether a DO number was already saved, for the scanner's AR status label."""
+
+    status: LookupStatus
+    do_number: str | None = None
+    delivery: DeliverySummary | None = None
 
 
 class DeliveryDetail(DeliverySummary):

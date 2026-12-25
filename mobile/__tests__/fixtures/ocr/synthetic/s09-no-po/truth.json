@@ -1,0 +1,55 @@
+{
+  "id": "s09-no-po",
+  "fields": {
+    "doNumber": "MRM-DO-2026-9516",
+    "supplierName": "Mandai Ready Mix Concrete Pte Ltd",
+    "deliveryDate": "2026-08-11",
+    "poReference": null,
+    "projectOrLocation": "Woodlands Health Campus Car Park"
+  },
+  "materials": [
+    {
+      "description": "Ordinary Portland Cement 50kg",
+      "code": "OPC-50",
+      "quantity": 80,
+      "unit": "BAG"
+    },
+    {
+      "description": "Ready mixed concrete Grade C32/40",
+      "code": "RMC-C32",
+      "quantity": 9,
+      "unit": "M3"
+    },
+    {
+      "description": "High tensile rebar T16 x 12m",
+      "code": "RB-T16-12",
+      "quantity": 80,
+      "unit": "PCS"
+    },
+    {
+      "description": "Lightweight concrete block 100mm",
+      "code": "BLK-100",
+      "quantity": 300,
+      "unit": "NOS"
+    },
+    {
+      "description": "Waterproofing membrane primer 20L",
+      "code": "WP-20L",
+      "quantity": 8,
+      "unit": "PAIL"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 16,
+      "unit": "LEN"
+    }
+  ],
+  "variant": {
+    "template": "grid",
+    "dateText": "11.08.2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

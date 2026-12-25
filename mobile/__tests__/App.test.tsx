@@ -44,6 +44,9 @@ jest.mock('@shopify/react-native-skia', () => {
       ReactLib.createElement(MockView, { testID: 'skia-canvas' }, children),
     Path: PassThrough,
     Circle: PassThrough,
+    Group: PassThrough,
+    Text: PassThrough,
+    matchFont: () => ({ measureText: (text: string) => ({ width: text.length * 12 }) }),
     RoundedRect: PassThrough,
     DashPathEffect: PassThrough,
   };

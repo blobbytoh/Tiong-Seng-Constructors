@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SAMPLE DO s05-long-table</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #111; background: #fff; }
+.page { width: 1240px; min-height: 1754px; padding: 70px 80px; position: relative; }
+.page.landscape { width: 1754px; min-height: 1240px; }
+.sample { position: absolute; top: 24px; right: 80px; font-size: 14px; color: #b91c1c; letter-spacing: 2px; }
+.company { font-size: 30px; font-weight: 700; }
+.address { font-size: 16px; margin-top: 6px; color: #333; }
+.title { font-size: 34px; font-weight: 700; letter-spacing: 3px; margin: 34px 0 24px; }
+.head { display: flex; justify-content: space-between; gap: 40px; }
+.kv { font-size: 19px; line-height: 1.9; }
+.kv .lab { display: inline-block; min-width: 190px; font-weight: 700; }
+table.items { width: 100%; border-collapse: collapse; margin-top: 34px; font-size: 18px; }
+table.items th, table.items td { border: 1px solid #444; padding: 9px 10px; text-align: left; vertical-align: top; }
+table.items th { background: #eee; }
+td.num { text-align: right; }
+table.grid { border-collapse: collapse; width: 100%; font-size: 19px; }
+table.grid td { border: 1px solid #444; padding: 10px 12px; }
+table.grid td.lab { background: #f3f3f3; font-weight: 700; width: 22%; }
+.stack { display: flex; flex-wrap: wrap; gap: 26px 60px; margin-top: 10px; }
+.stack .cell { min-width: 300px; }
+.stack .lab { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: #444; }
+.stack .val { font-size: 21px; margin-top: 4px; }
+.remarks { margin-top: 30px; font-size: 18px; }
+.ack { margin-top: 50px; font-size: 17px; }
+.sign { display: flex; gap: 120px; margin-top: 60px; font-size: 17px; }
+.faint { font-family: "Courier New", monospace; color: #555; }
+.faint table.items th, .faint table.items td { border-color: #999; }
+.stamp { position: absolute; left: 640px; top: 760px; transform: rotate(-14deg); border: 5px solid rgba(200,30,30,.65);
+         color: rgba(200,30,30,.65); font-size: 34px; font-weight: 700; padding: 10px 26px; letter-spacing: 3px; }
+.desc-narrow { width: 30%; }
+</style></head>
+<body><div class="page">
+<div class="sample">SAMPLE - NOT A REAL DOCUMENT</div>
+<div class="company">Pioneer Electrical Supplies Pte Ltd</div>
+<div class="address">62 Pioneer Road North, Singapore 628505 &nbsp; Tel: 61847507</div>
+<div class="title">DELIVERY ORDER</div>
+<div class="head"><div class="kv"><div><span class="lab">Bill To:</span> Tiong Seng Contractors (Sample)</div><div><span class="lab">Project:</span> Jurong Lake District Office Tower B</div></div><div class="kv"><div><span class="lab">DO No:</span> PES-DO-2026-7899</div><div><span class="lab">Date:</span> 20/12/2026</div><div><span class="lab">PO No:</span> PO-TSC-23937</div></div></div>
+<table class="items"><tr><th>S/N</th><th>Item Code</th><th>Description</th><th>Qty</th><th>Unit</th></tr><tr><td>1</td><td>PVC-110</td><td>uPVC drainage pipe 110mm x 3m</td><td class="num">10</td><td>LEN</td></tr><tr><td>2</td><td>EXP-JNT</td><td>Expansion joint filler board 20mm</td><td class="num">15</td><td>PCS</td></tr><tr><td>3</td><td>SB-M12</td><td>Hex bolt M12 x 75 c/w nut and washer</td><td class="num">4</td><td>BOX</td></tr><tr><td>4</td><td>TMB-50</td><td>Kempas timber 50 x 100 x 3.6m</td><td class="num">40</td><td>PCS</td></tr><tr><td>5</td><td>SC-M10</td><td>Self drilling screw M10 x 25</td><td class="num">12</td><td>BOX</td></tr><tr><td>6</td><td>SCF-TUBE</td><td>Scaffold tube 48.3mm x 6m galvanised</td><td class="num">100</td><td>PCS</td></tr><tr><td>7</td><td>RMC-C32</td><td>Ready mixed concrete Grade C32/40</td><td class="num">9</td><td>M3</td></tr><tr><td>8</td><td>BRC-A10</td><td>BRC wire mesh A10 2.4m x 4.8m</td><td class="num">35</td><td>PCS</td></tr><tr><td>9</td><td>RB-T13-12</td><td>High tensile rebar T13 x 12m</td><td class="num">120</td><td>PCS</td></tr><tr><td>10</td><td>OPC-50</td><td>Ordinary Portland Cement 50kg</td><td class="num">80</td><td>BAG</td></tr><tr><td>11</td><td>BLK-100</td><td>Lightweight concrete block 100mm</td><td class="num">300</td><td>NOS</td></tr><tr><td>12</td><td>SAND-W</td><td>Washed river sand</td><td class="num">8</td><td>TON</td></tr><tr><td>13</td><td>PLY-18</td><td>Marine plywood 18mm 1220 x 2440</td><td class="num">25</td><td>SHT</td></tr><tr><td>14</td><td>RB-T16-12</td><td>High tensile rebar T16 x 12m</td><td class="num">50</td><td>PCS</td></tr><tr><td>15</td><td>GRT-25</td><td>Non-shrink cementitious grout 25kg</td><td class="num">45</td><td>BAG</td></tr></table>
+<div class="remarks"><b>Remarks:</b> Please call the site supervisor 30 minutes before arrival.</div>
+<div class="ack">Received the above goods in good order and condition.</div>
+<div class="sign"><div>Received by: ____________________</div><div>Date: ______________</div></div>
+
+</div>
+<script>
+(function () {
+  function blockOf(node) {
+    var el = node.parentElement;
+    while (el && el !== document.body && getComputedStyle(el).display.indexOf('inline') === 0) {
+      el = el.parentElement;
+    }
+    return el;
+  }
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var groups = new Map();
+  var order = [];
+  var node;
+  while ((node = walker.nextNode())) {
+    if (!node.textContent.trim() || node.parentElement.closest('#dump,script,style')) continue;
+    var block = blockOf(node);
+    if (!groups.has(block)) { groups.set(block, []); order.push(block); }
+    var range = document.createRange();
+    for (var i = 0; i < node.textContent.length; i++) {
+      range.setStart(node, i); range.setEnd(node, i + 1);
+      var rects = range.getClientRects();
+      var ch = node.textContent[i];
+      if (!rects.length) { groups.get(block).push({ ch: ' ', r: null }); continue; }
+      var r = rects[0];
+      groups.get(block).push({ ch: ch, r: { l: r.left, t: r.top, rt: r.right, b: r.bottom } });
+    }
+  }
+  var blocks = [];
+  order.forEach(function (block) {
+    var lines = [];
+    var current = null;
+    groups.get(block).forEach(function (item) {
+      if (!item.r) { if (current) current.text += ' '; return; }
+      var mid = (item.r.t + item.r.b) / 2;
+      if (!current || mid > current.b || mid < current.t) {
+        current = { text: '', l: item.r.l, t: item.r.t, rt: item.r.rt, b: item.r.b };
+        lines.push(current);
+      }
+      current.text += item.ch;
+      current.l = Math.min(current.l, item.r.l); current.rt = Math.max(current.rt, item.r.rt);
+      current.t = Math.min(current.t, item.r.t); current.b = Math.max(current.b, item.r.b);
+    });
+    var out = lines.map(function (line) {
+      return { text: line.text.replace(/\s+/g, ' ').trim(),
+               box: [Math.round(line.l), Math.round(line.t), Math.round(line.rt), Math.round(line.b)] };
+    }).filter(function (line) { return line.text.length > 0; });
+    if (out.length) blocks.push(out);
+  });
+  var pre = document.createElement('pre');
+  pre.id = 'dump'; pre.style.display = 'none';
+  pre.textContent = JSON.stringify({ width: document.documentElement.scrollWidth,
+                                     height: document.documentElement.scrollHeight, blocks: blocks });
+  document.body.appendChild(pre);
+})();
+</script>
+</body></html>

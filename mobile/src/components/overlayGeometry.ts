@@ -208,3 +208,74 @@ export function getOverlayPalette(
       };
   }
 }
+
+/** Where to draw the AR status pill, in preview view pixels. */
+export interface StatusLabelGeometry {
+  /** Centre of the pill. */
+  cx: number;
+  cy: number;
+  /** Rotation in radians, following the page's top edge (limited tilt). */
+  angle: number;
+  width: number;
+  height: number;
+  /** above: outside the page over its top edge. inside: just under it. */
+  placement: 'above' | 'inside';
+}
+
+/** The label turns with the page, but never more than this, so it stays readable. */
+export const STATUS_LABEL_MAX_TILT = (25 * Math.PI) / 180;
+
+/**
+ * Place the status pill next to the page's top edge so it reads as attached
+ * to the document. It sits just outside the edge; when there is no room above
+ * the page (the page fills the screen top), it moves just inside the edge.
+ * The centre is kept on screen.
+ */
+export function buildStatusLabelGeometry(
+  quad: Quad,
+  labelWidth: number,
+  labelHeight: number,
+  viewWidth: number,
+  viewHeight: number,
+  gap: number = 12,
+  margin: number = 8,
+): StatusLabelGeometry {
+  const [topLeft, topRight] = quad;
+  const midX = (topLeft.x + topRight.x) / 2;
+  const midY = (topLeft.y + topRight.y) / 2;
+  let dx = topRight.x - topLeft.x;
+  let dy = topRight.y - topLeft.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1e-6) {
+    dx = 1;
+    dy = 0;
+  } else {
+    dx /= length;
+    dy /= length;
+  }
+  const rawAngle = Math.atan2(dy, dx);
+  const angle = Math.max(
+    -STATUS_LABEL_MAX_TILT,
+    Math.min(STATUS_LABEL_MAX_TILT, rawAngle),
+  );
+  // Outward normal of a clockwise quad's top edge (screen y points down).
+  const normalX = dy;
+  const normalY = -dx;
+  const offset = gap + labelHeight / 2;
+
+  let placement: StatusLabelGeometry['placement'] = 'above';
+  let cx = midX + normalX * offset;
+  let cy = midY + normalY * offset;
+  if (cy - labelHeight / 2 < margin) {
+    placement = 'inside';
+    cx = midX - normalX * offset;
+    cy = midY - normalY * offset;
+  }
+
+  const halfW = Math.min(labelWidth / 2, Math.max(0, viewWidth / 2 - margin));
+  const halfH = labelHeight / 2;
+  cx = Math.max(margin + halfW, Math.min(viewWidth - margin - halfW, cx));
+  cy = Math.max(margin + halfH, Math.min(viewHeight - margin - halfH, cy));
+
+  return { cx, cy, angle, width: labelWidth, height: labelHeight, placement };
+}

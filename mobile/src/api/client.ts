@@ -1,6 +1,8 @@
+import type { ExtractedDocument } from '../ocr/types';
 import type {
   ConfirmRequest,
   DeliveryDetail,
+  DeliveryLookup,
   VerificationResult,
   VerifyRequest,
 } from './types';
@@ -86,6 +88,30 @@ async function requestJson<T>(
   return body as T;
 }
 
+/** Short, so a slow network never keeps the worker waiting at the page. */
+const LOOKUP_TIMEOUT_MS = 4000;
+
+/**
+ * Ask the server whether this DO was already processed. Read only and fast;
+ * used for the scanner's AR status label. Throws ApiError (status 0 when the
+ * server could not be reached).
+ */
+export function lookupDelivery(
+  baseUrl: string,
+  doNumber: string,
+  supplierName: string | null = null,
+): Promise<DeliveryLookup> {
+  const params = [`doNumber=${encodeURIComponent(doNumber)}`];
+  if (supplierName !== null && supplierName.trim().length > 0) {
+    params.push(`supplier=${encodeURIComponent(supplierName.trim())}`);
+  }
+  return requestJson<DeliveryLookup>(
+    `${baseUrl}/api/deliveries/lookup?${params.join('&')}`,
+    { method: 'GET', headers: { Accept: 'application/json' } },
+    LOOKUP_TIMEOUT_MS,
+  );
+}
+
 /** Send the extracted delivery order to the backend for PO matching. */
 export function verifyDelivery(
   baseUrl: string,
@@ -131,5 +157,37 @@ export function confirmDelivery(
       body: form,
     },
     45000,
+  );
+}
+
+/**
+ * Ask the server's AI step to improve the phone's OCR result. Sends the
+ * straightened page image, the phone's parsed result and the layout text.
+ * Throws ApiError: status 503 means the AI step is not configured, 0 means
+ * the server could not be reached.
+ */
+export function extractDocument(
+  baseUrl: string,
+  imagePath: string,
+  extracted: ExtractedDocument,
+  layoutText: string,
+): Promise<ExtractedDocument> {
+  const form = new FormData();
+  const uri = imagePath.startsWith('file://') ? imagePath : `file://${imagePath}`;
+  form.append('image', {
+    uri,
+    type: 'image/jpeg',
+    name: 'page.jpg',
+  } as unknown as Blob);
+  form.append('extracted', JSON.stringify(extracted));
+  form.append('layoutText', layoutText);
+  return requestJson<ExtractedDocument>(
+    `${baseUrl}/api/ocr/extract`,
+    {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: form,
+    },
+    25000,
   );
 }

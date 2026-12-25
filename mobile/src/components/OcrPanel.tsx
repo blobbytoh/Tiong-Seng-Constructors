@@ -52,19 +52,11 @@ export function OcrPanel({
     isTrackingActive,
     trackingState,
   });
-  const canReadNow =
-    isStreamEnabled &&
-    isTrackingActive &&
-    trackingState === 'tracking' &&
-    ocr.phase === 'idle';
-
   let action: { label: string; onPress: () => void } | null = null;
   if (ocr.phase === 'done') {
     action = { label: 'Scan next document', onPress: ocr.scanNext };
   } else if (ocr.phase === 'error') {
-    action = { label: 'Try OCR again', onPress: ocr.captureNow };
-  } else if (canReadNow) {
-    action = { label: 'Read document now', onPress: ocr.captureNow };
+    action = { label: 'Try OCR again', onPress: () => ocr.captureNow() };
   }
 
   return (

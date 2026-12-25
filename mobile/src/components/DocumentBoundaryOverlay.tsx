@@ -1,15 +1,20 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   Canvas,
   Circle,
   DashPathEffect,
+  Group,
+  matchFont,
   Path,
   RoundedRect,
+  Text,
 } from '@shopify/react-native-skia';
 import type { Quad, TrackingState } from '../document/types';
+import type { StatusLabel } from '../ocr/doStatus';
 import {
   buildCornerBracketPaths,
+  buildStatusLabelGeometry,
   buildDimPath,
   buildQuadPath,
   buildScanBandPath,
@@ -25,12 +30,100 @@ interface DocumentBoundaryOverlayProps {
   state: TrackingState;
   /** True while a still image is being captured or read by OCR. */
   isOcrActive?: boolean;
+  /** AR label attached to the page: processed / unprocessed / checking... */
+  statusLabel?: StatusLabel | null;
+}
+
+const FONT_FAMILY = Platform.select({ ios: 'Helvetica', default: 'sans-serif' });
+const PILL_PAD_X = 18;
+const PILL_DOT_R = 6;
+const PILL_DOT_GAP = 10;
+const PILL_ONE_LINE_H = 44;
+const PILL_TWO_LINE_H = 64;
+
+interface StatusPillProps {
+  quad: Quad;
+  label: StatusLabel;
+  viewWidth: number;
+  viewHeight: number;
+}
+
+/** Rounded label that follows the page's top edge, drawn inside the Canvas. */
+function StatusPill({ quad, label, viewWidth, viewHeight }: StatusPillProps) {
+  const fonts = useMemo(
+    () => ({
+      title: matchFont({ fontFamily: FONT_FAMILY, fontSize: 22, fontWeight: 'bold' }),
+      subtitle: matchFont({ fontFamily: FONT_FAMILY, fontSize: 15, fontWeight: 'normal' }),
+    }),
+    [],
+  );
+  const titleWidth = fonts.title.measureText(label.title).width;
+  const subtitleWidth =
+    label.subtitle !== null ? fonts.subtitle.measureText(label.subtitle).width : 0;
+  const width =
+    PILL_PAD_X * 2 + PILL_DOT_R * 2 + PILL_DOT_GAP + Math.max(titleWidth, subtitleWidth);
+  const height = label.subtitle !== null ? PILL_TWO_LINE_H : PILL_ONE_LINE_H;
+  const geometry = buildStatusLabelGeometry(quad, width, height, viewWidth, viewHeight);
+
+  const left = -width / 2;
+  const top = -height / 2;
+  const textX = left + PILL_PAD_X + PILL_DOT_R * 2 + PILL_DOT_GAP;
+  const titleBaseline = label.subtitle !== null ? top + 28 : 8;
+  return (
+    <Group
+      transform={[
+        { translateX: geometry.cx },
+        { translateY: geometry.cy },
+        { rotate: geometry.angle },
+      ]}>
+      <RoundedRect
+        x={left}
+        y={top}
+        width={width}
+        height={height}
+        r={16}
+        color="rgba(3, 18, 15, 0.86)"
+      />
+      <RoundedRect
+        x={left}
+        y={top}
+        width={width}
+        height={height}
+        r={16}
+        style="stroke"
+        strokeWidth={3}
+        color={label.color}
+      />
+      <Circle
+        cx={left + PILL_PAD_X + PILL_DOT_R}
+        cy={titleBaseline - 8}
+        r={PILL_DOT_R}
+        color={label.color}
+      />
+      <Text x={textX} y={titleBaseline} text={label.title} font={fonts.title} color="#ffffff" />
+      {label.subtitle !== null ? (
+        <Text
+          x={textX}
+          y={top + 50}
+          text={label.subtitle}
+          font={fonts.subtitle}
+          color="#cbd5e1"
+        />
+      ) : null}
+    </Group>
+  );
 }
 
 function getAccessibilityLabel(
   state: TrackingState,
   isOcrActive: boolean,
+  statusLabel: StatusLabel | null,
 ): string {
+  if (statusLabel !== null) {
+    return statusLabel.subtitle !== null
+      ? `Delivery order ${statusLabel.subtitle}: ${statusLabel.title.toLowerCase()}`
+      : `Delivery order: ${statusLabel.title.toLowerCase()}`;
+  }
   if (isOcrActive) {
     return 'Reading document';
   }
@@ -56,9 +149,16 @@ export function DocumentBoundaryOverlay({
   quad,
   state,
   isOcrActive = false,
+  statusLabel = null,
 }: DocumentBoundaryOverlayProps) {
   const { width, height } = useWindowDimensions();
-  const palette = getOverlayPalette(state, isOcrActive);
+  const basePalette = getOverlayPalette(state, isOcrActive);
+  // The boundary takes the status colour, so the whole page reads as
+  // "processed" (green) or "unprocessed" (orange) at a glance.
+  const palette =
+    statusLabel !== null && state !== 'lost'
+      ? { ...basePalette, accent: statusLabel.color }
+      : basePalette;
   const hasQuad =
     isValidDrawableQuad(quad) &&
     (state === 'tracking' || state === 'reacquiring');
@@ -88,7 +188,7 @@ export function DocumentBoundaryOverlay({
       style={styles.overlay}
       pointerEvents="none"
       testID="document-boundary"
-      accessibilityLabel={getAccessibilityLabel(state, isOcrActive)}>
+      accessibilityLabel={getAccessibilityLabel(state, isOcrActive, statusLabel)}>
       <Canvas style={StyleSheet.absoluteFill}>
         {hasQuad && paths.guideRect === null ? (
           <>
@@ -148,6 +248,14 @@ export function DocumentBoundaryOverlay({
                   />
                 ))
               : null}
+            {statusLabel !== null && quad !== null ? (
+              <StatusPill
+                quad={quad}
+                label={statusLabel}
+                viewWidth={width}
+                viewHeight={height}
+              />
+            ) : null}
           </>
         ) : (
           <>

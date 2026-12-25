@@ -1,0 +1,49 @@
+{
+  "id": "s01-classic",
+  "fields": {
+    "doNumber": "KBS-DO-2026-8028",
+    "supplierName": "Kranji Building Supplies Pte Ltd",
+    "deliveryDate": "2026-02-13",
+    "poReference": "PO-TSC-97795",
+    "projectOrLocation": "Tengah Garden Residences Block 12"
+  },
+  "materials": [
+    {
+      "description": "Waterproofing membrane primer 20L",
+      "code": "WP-20L",
+      "quantity": 5,
+      "unit": "PAIL"
+    },
+    {
+      "description": "Ordinary Portland Cement 50kg",
+      "code": "OPC-50",
+      "quantity": 100,
+      "unit": "BAG"
+    },
+    {
+      "description": "Scaffold tube 48.3mm x 6m galvanised",
+      "code": "SCF-TUBE",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "Expansion joint filler board 20mm",
+      "code": "EXP-JNT",
+      "quantity": 15,
+      "unit": "PCS"
+    },
+    {
+      "description": "PVC armoured cable 4C 16sqmm",
+      "code": "CBL-4C",
+      "quantity": 150,
+      "unit": "M"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "13/02/2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

@@ -1,0 +1,2480 @@
+{
+ "width": 1240,
+ "height": 1754,
+ "text": "Senoko Timber & Board Pte Ltd\n3 Senoko Drive, Singapore 758201 Tel: 66727119\nDELIVERY ORDER\nD/O No\nDO112480\nCust PO\nPO-TSC-73879\nS/N\nItem Code\n1\nEXP-JNT\n2\nGRT-25\n3\nBRC-A10\n4\nCBL-4C\n5\nTMB-50\n6\nSC-M10\n7\nRMC-C32\n8\nWP-20L\n9\nPLY-18\n10\nRB-T16-12\n11\nRB-T13-12\n12\nSCF-TUBE\nRemarks: Please call the site supervisor 30 minutes before arrival.\nReceived the above goods in good order and condition.\nReceived by: ____________________\nDate\n24/02/2026\nProject\nBayshore Park Condominium Phase 2\nDescription\nExpansion joint filler board 20mm to\nSS 560:2016, cut and bent per BBS\nNon-shrink cementitious grout 25kg\nto SS 560:2016, cut and bent per\nBBS\nBRC wire mesh A10 2.4m x 4.8m to\nSS 560:2016, cut and bent per BBS\nPVC armoured cable 4C 16sqmm\nKempas timber 50 x 100 x 3.6m\n(supplied in bundles of 10, tagged by\ngrid line)\nSelf drilling screw M10 x 25\nReady mixed concrete Grade C32/40\nWaterproofing membrane primer 20L\n(supplied in bundles of 10, tagged by\ngrid line)\nMarine plywood 18mm 1220 x 2440,\ndelivered on pallets with shrink wrap\nHigh tensile rebar T16 x 12m,\ndelivered on pallets with shrink wrap\nHigh tensile rebar T13 x 12m per\napproved shop drawing rev C\nScaffold tube 48.3mm x 6m\ngalvanised (supplied in bundles of 10,\ntagged by grid line)\nDate: ______________\nSAMPLE - NOT A REAL DOCUMENT\nQty\nUnit\n25\nPCS\n45\nBAG\n50\nPCS\n250\nM\n40\nPCS\n20\nBOX\n7.5\nM3\n5\nPAIL\n40\nSHT\n50\nPCS\n120\nPCS\n50\nPCS",
+ "blocks": [
+  {
+   "text": "Senoko Timber & Board Pte Ltd",
+   "lines": [
+    {
+     "text": "Senoko Timber & Board Pte Ltd",
+     "corners": [
+      {
+       "x": 80,
+       "y": 70
+      },
+      {
+       "x": 531,
+       "y": 70
+      },
+      {
+       "x": 531,
+       "y": 103
+      },
+      {
+       "x": 80,
+       "y": 103
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "3 Senoko Drive, Singapore 758201 Tel: 66727119",
+   "lines": [
+    {
+     "text": "3 Senoko Drive, Singapore 758201 Tel: 66727119",
+     "corners": [
+      {
+       "x": 80,
+       "y": 110
+      },
+      {
+       "x": 441,
+       "y": 110
+      },
+      {
+       "x": 441,
+       "y": 127
+      },
+      {
+       "x": 80,
+       "y": 127
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DELIVERY ORDER",
+   "lines": [
+    {
+     "text": "DELIVERY ORDER",
+     "corners": [
+      {
+       "x": 80,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 200
+      },
+      {
+       "x": 80,
+       "y": 200
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "D/O No",
+   "lines": [
+    {
+     "text": "D/O No",
+     "corners": [
+      {
+       "x": 93,
+       "y": 236
+      },
+      {
+       "x": 157,
+       "y": 236
+      },
+      {
+       "x": 157,
+       "y": 257
+      },
+      {
+       "x": 93,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DO112480",
+   "lines": [
+    {
+     "text": "DO112480",
+     "corners": [
+      {
+       "x": 330,
+       "y": 236
+      },
+      {
+       "x": 421,
+       "y": 236
+      },
+      {
+       "x": 421,
+       "y": 257
+      },
+      {
+       "x": 330,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Cust PO",
+   "lines": [
+    {
+     "text": "Cust PO",
+     "corners": [
+      {
+       "x": 93,
+       "y": 279
+      },
+      {
+       "x": 168,
+       "y": 279
+      },
+      {
+       "x": 168,
+       "y": 300
+      },
+      {
+       "x": 93,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PO-TSC-73879",
+   "lines": [
+    {
+     "text": "PO-TSC-73879",
+     "corners": [
+      {
+       "x": 330,
+       "y": 279
+      },
+      {
+       "x": 461,
+       "y": 279
+      },
+      {
+       "x": 461,
+       "y": 300
+      },
+      {
+       "x": 330,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "S/N",
+   "lines": [
+    {
+     "text": "S/N",
+     "corners": [
+      {
+       "x": 91,
+       "y": 356
+      },
+      {
+       "x": 121,
+       "y": 356
+      },
+      {
+       "x": 121,
+       "y": 376
+      },
+      {
+       "x": 91,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Item Code",
+   "lines": [
+    {
+     "text": "Item Code",
+     "corners": [
+      {
+       "x": 233,
+       "y": 356
+      },
+      {
+       "x": 320,
+       "y": 356
+      },
+      {
+       "x": 320,
+       "y": 376
+      },
+      {
+       "x": 233,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "1",
+   "lines": [
+    {
+     "text": "1",
+     "corners": [
+      {
+       "x": 91,
+       "y": 396
+      },
+      {
+       "x": 101,
+       "y": 396
+      },
+      {
+       "x": 101,
+       "y": 416
+      },
+      {
+       "x": 91,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "EXP-JNT",
+   "lines": [
+    {
+     "text": "EXP-JNT",
+     "corners": [
+      {
+       "x": 233,
+       "y": 396
+      },
+      {
+       "x": 308,
+       "y": 396
+      },
+      {
+       "x": 308,
+       "y": 416
+      },
+      {
+       "x": 233,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "2",
+   "lines": [
+    {
+     "text": "2",
+     "corners": [
+      {
+       "x": 91,
+       "y": 457
+      },
+      {
+       "x": 101,
+       "y": 457
+      },
+      {
+       "x": 101,
+       "y": 477
+      },
+      {
+       "x": 91,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "GRT-25",
+   "lines": [
+    {
+     "text": "GRT-25",
+     "corners": [
+      {
+       "x": 233,
+       "y": 457
+      },
+      {
+       "x": 295,
+       "y": 457
+      },
+      {
+       "x": 295,
+       "y": 477
+      },
+      {
+       "x": 233,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "3",
+   "lines": [
+    {
+     "text": "3",
+     "corners": [
+      {
+       "x": 91,
+       "y": 539
+      },
+      {
+       "x": 101,
+       "y": 539
+      },
+      {
+       "x": 101,
+       "y": 559
+      },
+      {
+       "x": 91,
+       "y": 559
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC-A10",
+   "lines": [
+    {
+     "text": "BRC-A10",
+     "corners": [
+      {
+       "x": 233,
+       "y": 539
+      },
+      {
+       "x": 309,
+       "y": 539
+      },
+      {
+       "x": 309,
+       "y": 559
+      },
+      {
+       "x": 233,
+       "y": 559
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "4",
+   "lines": [
+    {
+     "text": "4",
+     "corners": [
+      {
+       "x": 91,
+       "y": 600
+      },
+      {
+       "x": 101,
+       "y": 600
+      },
+      {
+       "x": 101,
+       "y": 620
+      },
+      {
+       "x": 91,
+       "y": 620
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "CBL-4C",
+   "lines": [
+    {
+     "text": "CBL-4C",
+     "corners": [
+      {
+       "x": 233,
+       "y": 600
+      },
+      {
+       "x": 297,
+       "y": 600
+      },
+      {
+       "x": 297,
+       "y": 620
+      },
+      {
+       "x": 233,
+       "y": 620
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "5",
+   "lines": [
+    {
+     "text": "5",
+     "corners": [
+      {
+       "x": 91,
+       "y": 640
+      },
+      {
+       "x": 101,
+       "y": 640
+      },
+      {
+       "x": 101,
+       "y": 660
+      },
+      {
+       "x": 91,
+       "y": 660
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "TMB-50",
+   "lines": [
+    {
+     "text": "TMB-50",
+     "corners": [
+      {
+       "x": 233,
+       "y": 640
+      },
+      {
+       "x": 297,
+       "y": 640
+      },
+      {
+       "x": 297,
+       "y": 660
+      },
+      {
+       "x": 233,
+       "y": 660
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "6",
+   "lines": [
+    {
+     "text": "6",
+     "corners": [
+      {
+       "x": 91,
+       "y": 722
+      },
+      {
+       "x": 101,
+       "y": 722
+      },
+      {
+       "x": 101,
+       "y": 742
+      },
+      {
+       "x": 91,
+       "y": 742
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SC-M10",
+   "lines": [
+    {
+     "text": "SC-M10",
+     "corners": [
+      {
+       "x": 233,
+       "y": 722
+      },
+      {
+       "x": 299,
+       "y": 722
+      },
+      {
+       "x": 299,
+       "y": 742
+      },
+      {
+       "x": 233,
+       "y": 742
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "7",
+   "lines": [
+    {
+     "text": "7",
+     "corners": [
+      {
+       "x": 91,
+       "y": 762
+      },
+      {
+       "x": 101,
+       "y": 762
+      },
+      {
+       "x": 101,
+       "y": 782
+      },
+      {
+       "x": 91,
+       "y": 782
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "RMC-C32",
+   "lines": [
+    {
+     "text": "RMC-C32",
+     "corners": [
+      {
+       "x": 233,
+       "y": 762
+      },
+      {
+       "x": 313,
+       "y": 762
+      },
+      {
+       "x": 313,
+       "y": 782
+      },
+      {
+       "x": 233,
+       "y": 782
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "8",
+   "lines": [
+    {
+     "text": "8",
+     "corners": [
+      {
+       "x": 91,
+       "y": 802
+      },
+      {
+       "x": 101,
+       "y": 802
+      },
+      {
+       "x": 101,
+       "y": 822
+      },
+      {
+       "x": 91,
+       "y": 822
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "WP-20L",
+   "lines": [
+    {
+     "text": "WP-20L",
+     "corners": [
+      {
+       "x": 233,
+       "y": 802
+      },
+      {
+       "x": 298,
+       "y": 802
+      },
+      {
+       "x": 298,
+       "y": 822
+      },
+      {
+       "x": 233,
+       "y": 822
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "9",
+   "lines": [
+    {
+     "text": "9",
+     "corners": [
+      {
+       "x": 91,
+       "y": 884
+      },
+      {
+       "x": 101,
+       "y": 884
+      },
+      {
+       "x": 101,
+       "y": 904
+      },
+      {
+       "x": 91,
+       "y": 904
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PLY-18",
+   "lines": [
+    {
+     "text": "PLY-18",
+     "corners": [
+      {
+       "x": 233,
+       "y": 884
+      },
+      {
+       "x": 290,
+       "y": 884
+      },
+      {
+       "x": 290,
+       "y": 904
+      },
+      {
+       "x": 233,
+       "y": 904
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "10",
+   "lines": [
+    {
+     "text": "10",
+     "corners": [
+      {
+       "x": 91,
+       "y": 945
+      },
+      {
+       "x": 111,
+       "y": 945
+      },
+      {
+       "x": 111,
+       "y": 965
+      },
+      {
+       "x": 91,
+       "y": 965
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "RB-T16-12",
+   "lines": [
+    {
+     "text": "RB-T16-12",
+     "corners": [
+      {
+       "x": 233,
+       "y": 945
+      },
+      {
+       "x": 321,
+       "y": 945
+      },
+      {
+       "x": 321,
+       "y": 965
+      },
+      {
+       "x": 233,
+       "y": 965
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "11",
+   "lines": [
+    {
+     "text": "11",
+     "corners": [
+      {
+       "x": 91,
+       "y": 1006
+      },
+      {
+       "x": 110,
+       "y": 1006
+      },
+      {
+       "x": 110,
+       "y": 1026
+      },
+      {
+       "x": 91,
+       "y": 1026
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "RB-T13-12",
+   "lines": [
+    {
+     "text": "RB-T13-12",
+     "corners": [
+      {
+       "x": 233,
+       "y": 1006
+      },
+      {
+       "x": 321,
+       "y": 1006
+      },
+      {
+       "x": 321,
+       "y": 1026
+      },
+      {
+       "x": 233,
+       "y": 1026
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "12",
+   "lines": [
+    {
+     "text": "12",
+     "corners": [
+      {
+       "x": 91,
+       "y": 1067
+      },
+      {
+       "x": 111,
+       "y": 1067
+      },
+      {
+       "x": 111,
+       "y": 1087
+      },
+      {
+       "x": 91,
+       "y": 1087
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SCF-TUBE",
+   "lines": [
+    {
+     "text": "SCF-TUBE",
+     "corners": [
+      {
+       "x": 233,
+       "y": 1067
+      },
+      {
+       "x": 323,
+       "y": 1067
+      },
+      {
+       "x": 323,
+       "y": 1087
+      },
+      {
+       "x": 233,
+       "y": 1087
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+   "lines": [
+    {
+     "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 1170
+      },
+      {
+       "x": 613,
+       "y": 1170
+      },
+      {
+       "x": 613,
+       "y": 1190
+      },
+      {
+       "x": 80,
+       "y": 1190
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received the above goods in good order and condition.",
+   "lines": [
+    {
+     "text": "Received the above goods in good order and condition.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 1241
+      },
+      {
+       "x": 497,
+       "y": 1241
+      },
+      {
+       "x": 497,
+       "y": 1260
+      },
+      {
+       "x": 80,
+       "y": 1260
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received by: ____________________",
+   "lines": [
+    {
+     "text": "Received by: ____________________",
+     "corners": [
+      {
+       "x": 80,
+       "y": 1321
+      },
+      {
+       "x": 372,
+       "y": 1321
+      },
+      {
+       "x": 372,
+       "y": 1340
+      },
+      {
+       "x": 80,
+       "y": 1340
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date",
+   "lines": [
+    {
+     "text": "Date",
+     "corners": [
+      {
+       "x": 518,
+       "y": 236
+      },
+      {
+       "x": 559,
+       "y": 236
+      },
+      {
+       "x": 559,
+       "y": 257
+      },
+      {
+       "x": 518,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "24/02/2026",
+   "lines": [
+    {
+     "text": "24/02/2026",
+     "corners": [
+      {
+       "x": 755,
+       "y": 236
+      },
+      {
+       "x": 850,
+       "y": 236
+      },
+      {
+       "x": 850,
+       "y": 257
+      },
+      {
+       "x": 755,
+       "y": 257
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Project",
+   "lines": [
+    {
+     "text": "Project",
+     "corners": [
+      {
+       "x": 518,
+       "y": 279
+      },
+      {
+       "x": 582,
+       "y": 279
+      },
+      {
+       "x": 582,
+       "y": 300
+      },
+      {
+       "x": 518,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Bayshore Park Condominium Phase 2",
+   "lines": [
+    {
+     "text": "Bayshore Park Condominium Phase 2",
+     "corners": [
+      {
+       "x": 755,
+       "y": 279
+      },
+      {
+       "x": 1077,
+       "y": 279
+      },
+      {
+       "x": 1077,
+       "y": 300
+      },
+      {
+       "x": 755,
+       "y": 300
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Description",
+   "lines": [
+    {
+     "text": "Description",
+     "corners": [
+      {
+       "x": 541,
+       "y": 356
+      },
+      {
+       "x": 640,
+       "y": 356
+      },
+      {
+       "x": 640,
+       "y": 376
+      },
+      {
+       "x": 541,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Expansion joint filler board 20mm to\nSS 560:2016, cut and bent per BBS",
+   "lines": [
+    {
+     "text": "Expansion joint filler board 20mm to",
+     "corners": [
+      {
+       "x": 541,
+       "y": 396
+      },
+      {
+       "x": 827,
+       "y": 396
+      },
+      {
+       "x": 827,
+       "y": 416
+      },
+      {
+       "x": 541,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "SS 560:2016, cut and bent per BBS",
+     "corners": [
+      {
+       "x": 541,
+       "y": 417
+      },
+      {
+       "x": 826,
+       "y": 417
+      },
+      {
+       "x": 826,
+       "y": 437
+      },
+      {
+       "x": 541,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Non-shrink cementitious grout 25kg\nto SS 560:2016, cut and bent per\nBBS",
+   "lines": [
+    {
+     "text": "Non-shrink cementitious grout 25kg",
+     "corners": [
+      {
+       "x": 541,
+       "y": 457
+      },
+      {
+       "x": 824,
+       "y": 457
+      },
+      {
+       "x": 824,
+       "y": 477
+      },
+      {
+       "x": 541,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "to SS 560:2016, cut and bent per",
+     "corners": [
+      {
+       "x": 541,
+       "y": 478
+      },
+      {
+       "x": 805,
+       "y": 478
+      },
+      {
+       "x": 805,
+       "y": 498
+      },
+      {
+       "x": 541,
+       "y": 498
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "BBS",
+     "corners": [
+      {
+       "x": 541,
+       "y": 499
+      },
+      {
+       "x": 577,
+       "y": 499
+      },
+      {
+       "x": 577,
+       "y": 519
+      },
+      {
+       "x": 541,
+       "y": 519
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC wire mesh A10 2.4m x 4.8m to\nSS 560:2016, cut and bent per BBS",
+   "lines": [
+    {
+     "text": "BRC wire mesh A10 2.4m x 4.8m to",
+     "corners": [
+      {
+       "x": 541,
+       "y": 539
+      },
+      {
+       "x": 826,
+       "y": 539
+      },
+      {
+       "x": 826,
+       "y": 559
+      },
+      {
+       "x": 541,
+       "y": 559
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "SS 560:2016, cut and bent per BBS",
+     "corners": [
+      {
+       "x": 541,
+       "y": 560
+      },
+      {
+       "x": 826,
+       "y": 560
+      },
+      {
+       "x": 826,
+       "y": 580
+      },
+      {
+       "x": 541,
+       "y": 580
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PVC armoured cable 4C 16sqmm",
+   "lines": [
+    {
+     "text": "PVC armoured cable 4C 16sqmm",
+     "corners": [
+      {
+       "x": 541,
+       "y": 600
+      },
+      {
+       "x": 810,
+       "y": 600
+      },
+      {
+       "x": 810,
+       "y": 620
+      },
+      {
+       "x": 541,
+       "y": 620
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Kempas timber 50 x 100 x 3.6m\n(supplied in bundles of 10, tagged by\ngrid line)",
+   "lines": [
+    {
+     "text": "Kempas timber 50 x 100 x 3.6m",
+     "corners": [
+      {
+       "x": 541,
+       "y": 640
+      },
+      {
+       "x": 795,
+       "y": 640
+      },
+      {
+       "x": 795,
+       "y": 660
+      },
+      {
+       "x": 541,
+       "y": 660
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "(supplied in bundles of 10, tagged by",
+     "corners": [
+      {
+       "x": 541,
+       "y": 661
+      },
+      {
+       "x": 835,
+       "y": 661
+      },
+      {
+       "x": 835,
+       "y": 681
+      },
+      {
+       "x": 541,
+       "y": 681
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "grid line)",
+     "corners": [
+      {
+       "x": 541,
+       "y": 682
+      },
+      {
+       "x": 610,
+       "y": 682
+      },
+      {
+       "x": 610,
+       "y": 702
+      },
+      {
+       "x": 541,
+       "y": 702
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Self drilling screw M10 x 25",
+   "lines": [
+    {
+     "text": "Self drilling screw M10 x 25",
+     "corners": [
+      {
+       "x": 541,
+       "y": 722
+      },
+      {
+       "x": 760,
+       "y": 722
+      },
+      {
+       "x": 760,
+       "y": 742
+      },
+      {
+       "x": 541,
+       "y": 742
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Ready mixed concrete Grade C32/40",
+   "lines": [
+    {
+     "text": "Ready mixed concrete Grade C32/40",
+     "corners": [
+      {
+       "x": 541,
+       "y": 762
+      },
+      {
+       "x": 838,
+       "y": 762
+      },
+      {
+       "x": 838,
+       "y": 782
+      },
+      {
+       "x": 541,
+       "y": 782
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Waterproofing membrane primer 20L\n(supplied in bundles of 10, tagged by\ngrid line)",
+   "lines": [
+    {
+     "text": "Waterproofing membrane primer 20L",
+     "corners": [
+      {
+       "x": 541,
+       "y": 802
+      },
+      {
+       "x": 835,
+       "y": 802
+      },
+      {
+       "x": 835,
+       "y": 822
+      },
+      {
+       "x": 541,
+       "y": 822
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "(supplied in bundles of 10, tagged by",
+     "corners": [
+      {
+       "x": 541,
+       "y": 823
+      },
+      {
+       "x": 835,
+       "y": 823
+      },
+      {
+       "x": 835,
+       "y": 843
+      },
+      {
+       "x": 541,
+       "y": 843
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "grid line)",
+     "corners": [
+      {
+       "x": 541,
+       "y": 844
+      },
+      {
+       "x": 610,
+       "y": 844
+      },
+      {
+       "x": 610,
+       "y": 864
+      },
+      {
+       "x": 541,
+       "y": 864
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Marine plywood 18mm 1220 x 2440,\ndelivered on pallets with shrink wrap",
+   "lines": [
+    {
+     "text": "Marine plywood 18mm 1220 x 2440,",
+     "corners": [
+      {
+       "x": 541,
+       "y": 884
+      },
+      {
+       "x": 831,
+       "y": 884
+      },
+      {
+       "x": 831,
+       "y": 904
+      },
+      {
+       "x": 541,
+       "y": 904
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "delivered on pallets with shrink wrap",
+     "corners": [
+      {
+       "x": 541,
+       "y": 905
+      },
+      {
+       "x": 830,
+       "y": 905
+      },
+      {
+       "x": 830,
+       "y": 925
+      },
+      {
+       "x": 541,
+       "y": 925
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "High tensile rebar T16 x 12m,\ndelivered on pallets with shrink wrap",
+   "lines": [
+    {
+     "text": "High tensile rebar T16 x 12m,",
+     "corners": [
+      {
+       "x": 541,
+       "y": 945
+      },
+      {
+       "x": 777,
+       "y": 945
+      },
+      {
+       "x": 777,
+       "y": 965
+      },
+      {
+       "x": 541,
+       "y": 965
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "delivered on pallets with shrink wrap",
+     "corners": [
+      {
+       "x": 541,
+       "y": 966
+      },
+      {
+       "x": 830,
+       "y": 966
+      },
+      {
+       "x": 830,
+       "y": 986
+      },
+      {
+       "x": 541,
+       "y": 986
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "High tensile rebar T13 x 12m per\napproved shop drawing rev C",
+   "lines": [
+    {
+     "text": "High tensile rebar T13 x 12m per",
+     "corners": [
+      {
+       "x": 541,
+       "y": 1006
+      },
+      {
+       "x": 803,
+       "y": 1006
+      },
+      {
+       "x": 803,
+       "y": 1026
+      },
+      {
+       "x": 541,
+       "y": 1026
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "approved shop drawing rev C",
+     "corners": [
+      {
+       "x": 541,
+       "y": 1027
+      },
+      {
+       "x": 776,
+       "y": 1027
+      },
+      {
+       "x": 776,
+       "y": 1047
+      },
+      {
+       "x": 541,
+       "y": 1047
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Scaffold tube 48.3mm x 6m\ngalvanised (supplied in bundles of 10,\ntagged by grid line)",
+   "lines": [
+    {
+     "text": "Scaffold tube 48.3mm x 6m",
+     "corners": [
+      {
+       "x": 541,
+       "y": 1067
+      },
+      {
+       "x": 760,
+       "y": 1067
+      },
+      {
+       "x": 760,
+       "y": 1087
+      },
+      {
+       "x": 541,
+       "y": 1087
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "galvanised (supplied in bundles of 10,",
+     "corners": [
+      {
+       "x": 541,
+       "y": 1088
+      },
+      {
+       "x": 842,
+       "y": 1088
+      },
+      {
+       "x": 842,
+       "y": 1108
+      },
+      {
+       "x": 541,
+       "y": 1108
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "tagged by grid line)",
+     "corners": [
+      {
+       "x": 541,
+       "y": 1109
+      },
+      {
+       "x": 694,
+       "y": 1109
+      },
+      {
+       "x": 694,
+       "y": 1129
+      },
+      {
+       "x": 541,
+       "y": 1129
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date: ______________",
+   "lines": [
+    {
+     "text": "Date: ______________",
+     "corners": [
+      {
+       "x": 492,
+       "y": 1321
+      },
+      {
+       "x": 670,
+       "y": 1321
+      },
+      {
+       "x": 670,
+       "y": 1340
+      },
+      {
+       "x": 492,
+       "y": 1340
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SAMPLE - NOT A REAL DOCUMENT",
+   "lines": [
+    {
+     "text": "SAMPLE - NOT A REAL DOCUMENT",
+     "corners": [
+      {
+       "x": 869,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 40
+      },
+      {
+       "x": 869,
+       "y": 40
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Qty",
+   "lines": [
+    {
+     "text": "Qty",
+     "corners": [
+      {
+       "x": 864,
+       "y": 356
+      },
+      {
+       "x": 894,
+       "y": 356
+      },
+      {
+       "x": 894,
+       "y": 376
+      },
+      {
+       "x": 864,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Unit",
+   "lines": [
+    {
+     "text": "Unit",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 356
+      },
+      {
+       "x": 1041,
+       "y": 356
+      },
+      {
+       "x": 1041,
+       "y": 376
+      },
+      {
+       "x": 1006,
+       "y": 376
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "25",
+   "lines": [
+    {
+     "text": "25",
+     "corners": [
+      {
+       "x": 864,
+       "y": 396
+      },
+      {
+       "x": 884,
+       "y": 396
+      },
+      {
+       "x": 884,
+       "y": 416
+      },
+      {
+       "x": 864,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 396
+      },
+      {
+       "x": 1043,
+       "y": 396
+      },
+      {
+       "x": 1043,
+       "y": 416
+      },
+      {
+       "x": 1006,
+       "y": 416
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "45",
+   "lines": [
+    {
+     "text": "45",
+     "corners": [
+      {
+       "x": 864,
+       "y": 457
+      },
+      {
+       "x": 884,
+       "y": 457
+      },
+      {
+       "x": 884,
+       "y": 477
+      },
+      {
+       "x": 864,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BAG",
+   "lines": [
+    {
+     "text": "BAG",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 457
+      },
+      {
+       "x": 1044,
+       "y": 457
+      },
+      {
+       "x": 1044,
+       "y": 477
+      },
+      {
+       "x": 1006,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "50",
+   "lines": [
+    {
+     "text": "50",
+     "corners": [
+      {
+       "x": 864,
+       "y": 539
+      },
+      {
+       "x": 884,
+       "y": 539
+      },
+      {
+       "x": 884,
+       "y": 559
+      },
+      {
+       "x": 864,
+       "y": 559
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 539
+      },
+      {
+       "x": 1043,
+       "y": 539
+      },
+      {
+       "x": 1043,
+       "y": 559
+      },
+      {
+       "x": 1006,
+       "y": 559
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "250",
+   "lines": [
+    {
+     "text": "250",
+     "corners": [
+      {
+       "x": 864,
+       "y": 600
+      },
+      {
+       "x": 894,
+       "y": 600
+      },
+      {
+       "x": 894,
+       "y": 620
+      },
+      {
+       "x": 864,
+       "y": 620
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "M",
+   "lines": [
+    {
+     "text": "M",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 600
+      },
+      {
+       "x": 1021,
+       "y": 600
+      },
+      {
+       "x": 1021,
+       "y": 620
+      },
+      {
+       "x": 1006,
+       "y": 620
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "40",
+   "lines": [
+    {
+     "text": "40",
+     "corners": [
+      {
+       "x": 864,
+       "y": 640
+      },
+      {
+       "x": 884,
+       "y": 640
+      },
+      {
+       "x": 884,
+       "y": 660
+      },
+      {
+       "x": 864,
+       "y": 660
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 640
+      },
+      {
+       "x": 1043,
+       "y": 640
+      },
+      {
+       "x": 1043,
+       "y": 660
+      },
+      {
+       "x": 1006,
+       "y": 660
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "20",
+   "lines": [
+    {
+     "text": "20",
+     "corners": [
+      {
+       "x": 864,
+       "y": 722
+      },
+      {
+       "x": 884,
+       "y": 722
+      },
+      {
+       "x": 884,
+       "y": 742
+      },
+      {
+       "x": 864,
+       "y": 742
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BOX",
+   "lines": [
+    {
+     "text": "BOX",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 722
+      },
+      {
+       "x": 1044,
+       "y": 722
+      },
+      {
+       "x": 1044,
+       "y": 742
+      },
+      {
+       "x": 1006,
+       "y": 742
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "7.5",
+   "lines": [
+    {
+     "text": "7.5",
+     "corners": [
+      {
+       "x": 864,
+       "y": 762
+      },
+      {
+       "x": 889,
+       "y": 762
+      },
+      {
+       "x": 889,
+       "y": 782
+      },
+      {
+       "x": 864,
+       "y": 782
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "M3",
+   "lines": [
+    {
+     "text": "M3",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 762
+      },
+      {
+       "x": 1031,
+       "y": 762
+      },
+      {
+       "x": 1031,
+       "y": 782
+      },
+      {
+       "x": 1006,
+       "y": 782
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "5",
+   "lines": [
+    {
+     "text": "5",
+     "corners": [
+      {
+       "x": 864,
+       "y": 802
+      },
+      {
+       "x": 874,
+       "y": 802
+      },
+      {
+       "x": 874,
+       "y": 822
+      },
+      {
+       "x": 864,
+       "y": 822
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PAIL",
+   "lines": [
+    {
+     "text": "PAIL",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 802
+      },
+      {
+       "x": 1044,
+       "y": 802
+      },
+      {
+       "x": 1044,
+       "y": 822
+      },
+      {
+       "x": 1006,
+       "y": 822
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "40",
+   "lines": [
+    {
+     "text": "40",
+     "corners": [
+      {
+       "x": 864,
+       "y": 884
+      },
+      {
+       "x": 884,
+       "y": 884
+      },
+      {
+       "x": 884,
+       "y": 904
+      },
+      {
+       "x": 864,
+       "y": 904
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SHT",
+   "lines": [
+    {
+     "text": "SHT",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 884
+      },
+      {
+       "x": 1042,
+       "y": 884
+      },
+      {
+       "x": 1042,
+       "y": 904
+      },
+      {
+       "x": 1006,
+       "y": 904
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "50",
+   "lines": [
+    {
+     "text": "50",
+     "corners": [
+      {
+       "x": 864,
+       "y": 945
+      },
+      {
+       "x": 884,
+       "y": 945
+      },
+      {
+       "x": 884,
+       "y": 965
+      },
+      {
+       "x": 864,
+       "y": 965
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 945
+      },
+      {
+       "x": 1043,
+       "y": 945
+      },
+      {
+       "x": 1043,
+       "y": 965
+      },
+      {
+       "x": 1006,
+       "y": 965
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "120",
+   "lines": [
+    {
+     "text": "120",
+     "corners": [
+      {
+       "x": 864,
+       "y": 1006
+      },
+      {
+       "x": 894,
+       "y": 1006
+      },
+      {
+       "x": 894,
+       "y": 1026
+      },
+      {
+       "x": 864,
+       "y": 1026
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 1006
+      },
+      {
+       "x": 1043,
+       "y": 1006
+      },
+      {
+       "x": 1043,
+       "y": 1026
+      },
+      {
+       "x": 1006,
+       "y": 1026
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "50",
+   "lines": [
+    {
+     "text": "50",
+     "corners": [
+      {
+       "x": 864,
+       "y": 1067
+      },
+      {
+       "x": 884,
+       "y": 1067
+      },
+      {
+       "x": 884,
+       "y": 1087
+      },
+      {
+       "x": 864,
+       "y": 1087
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1006,
+       "y": 1067
+      },
+      {
+       "x": 1043,
+       "y": 1067
+      },
+      {
+       "x": 1043,
+       "y": 1087
+      },
+      {
+       "x": 1006,
+       "y": 1087
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  }
+ ]
+}

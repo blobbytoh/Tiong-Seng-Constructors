@@ -31,6 +31,11 @@ public:
 
   void reset() override;
 
+  std::shared_ptr<Promise<RectifyResult>> rectifyDocument(
+      const std::string& inputPath,
+      const std::string& outputPath,
+      const std::string& enhancedPath) override;
+
 private:
   struct Impl;
   std::unique_ptr<Impl> impl_;

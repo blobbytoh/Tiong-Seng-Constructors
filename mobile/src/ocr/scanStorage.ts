@@ -59,6 +59,15 @@ export async function prepareScanFiles(
   scanId: string,
 ): Promise<ScanPaths> {
   const fs = getAppFileSystem();
+  const directory = await ensureScanDirectory(scanId);
+  const imagePath = `${directory}/original.jpg`;
+  await fs.cp(tempImagePath, imagePath);
+  return scanPathsFor(directory);
+}
+
+/** Creates (if needed) and returns the folder that holds one scan's files. */
+export async function ensureScanDirectory(scanId: string): Promise<string> {
+  const fs = getAppFileSystem();
   const root = `${fs.dirs.DocumentDir}/delivery-scans`;
   const directory = `${root}/${scanId}`;
   if (!(await fs.exists(root))) {
@@ -67,8 +76,11 @@ export async function prepareScanFiles(
   if (!(await fs.exists(directory))) {
     await fs.mkdir(directory);
   }
+  return directory;
+}
+
+function scanPathsFor(directory: string): ScanPaths {
   const imagePath = `${directory}/original.jpg`;
-  await fs.cp(tempImagePath, imagePath);
   return {
     directory,
     imagePath,

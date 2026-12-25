@@ -1,0 +1,49 @@
+{
+  "id": "s03-grid",
+  "fields": {
+    "doNumber": "MRM-DO-2026-9535",
+    "supplierName": "Mandai Ready Mix Concrete Pte Ltd",
+    "deliveryDate": "2026-07-08",
+    "poReference": "PO-TSC-88079",
+    "projectOrLocation": "Woodlands Health Campus Car Park"
+  },
+  "materials": [
+    {
+      "description": "Marine plywood 18mm 1220 x 2440",
+      "code": "PLY-18",
+      "quantity": 60,
+      "unit": "SHT"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 22,
+      "unit": "LEN"
+    },
+    {
+      "description": "PVC armoured cable 4C 16sqmm",
+      "code": "CBL-4C",
+      "quantity": 250,
+      "unit": "M"
+    },
+    {
+      "description": "GI pipe 25mm x 6m class B",
+      "code": "GI-25",
+      "quantity": 18,
+      "unit": "LEN"
+    },
+    {
+      "description": "Ordinary Portland Cement 50kg",
+      "code": "OPC-50",
+      "quantity": 240,
+      "unit": "BAG"
+    }
+  ],
+  "variant": {
+    "template": "grid",
+    "dateText": "2026-07-08",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

@@ -1,1 +1,5 @@
 .idea
+# Local secrets
+.env
+.env.*
+!.env.example

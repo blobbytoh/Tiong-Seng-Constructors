@@ -17,6 +17,8 @@ import type { DetectionMethod, TrackingSnapshot } from '../document/types';
 import type { DocumentOcrController } from '../ocr/useDocumentOcr';
 import { OcrPanel } from './OcrPanel';
 import { ProcessingDrawer } from './ProcessingDrawer';
+import { ProcessPrompt } from './ProcessPrompt';
+import { ScanButton } from './ScanButton';
 
 interface ScannerHudProps {
   telemetry: FrameStreamTelemetry;
@@ -173,11 +175,13 @@ export function ScannerHud({
   const isLive = telemetry.phase === 'streaming';
   const droppedAndSkipped =
     telemetry.pipelineDroppedFrames + telemetry.runnerBusyDrops;
+  // Progress and errors show at the top; the status and process prompt show
+  // at the bottom (ProcessPrompt), so only one OCR card is visible at a time.
   const showOcrPanel =
     ocr.phase === 'capturing' ||
     ocr.phase === 'recognizing' ||
-    ocr.phase === 'error' ||
-    (ocr.phase === 'idle' && isTrackingActive && tracking.state === 'tracking');
+    ocr.phase === 'checking' ||
+    ocr.phase === 'error';
 
   return (
     <View style={styles.root} pointerEvents="box-none">
@@ -244,6 +248,19 @@ export function ScannerHud({
           />
         ) : null}
       </View>
+
+      <ProcessPrompt
+        phase={ocr.phase}
+        status={ocr.doStatus}
+        onProcess={ocr.processNow}
+        onDismiss={ocr.dismissStatus}
+      />
+
+      <ScanButton
+        phase={ocr.phase}
+        canCapture={ocr.canCapture && isTrackingActive}
+        onPress={() => ocr.captureNow(tracking.corners)}
+      />
 
       <ProcessingDrawer
         title="Frame processing"

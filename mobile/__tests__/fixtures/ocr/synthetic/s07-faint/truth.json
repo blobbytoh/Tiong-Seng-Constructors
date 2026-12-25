@@ -1,0 +1,49 @@
+{
+  "id": "s07-faint",
+  "fields": {
+    "doNumber": "KBS-DO-2026-6679",
+    "supplierName": "Kranji Building Supplies Pte Ltd",
+    "deliveryDate": "2026-04-15",
+    "poReference": "PO-TSC-17319",
+    "projectOrLocation": "Tengah Garden Residences Block 12"
+  },
+  "materials": [
+    {
+      "description": "High tensile rebar T13 x 12m",
+      "code": "RB-T13-12",
+      "quantity": 60,
+      "unit": "PCS"
+    },
+    {
+      "description": "Hex bolt M12 x 75 c/w nut and washer",
+      "code": "SB-M12",
+      "quantity": 10,
+      "unit": "BOX"
+    },
+    {
+      "description": "Lightweight concrete block 100mm",
+      "code": "BLK-100",
+      "quantity": 450,
+      "unit": "NOS"
+    },
+    {
+      "description": "Non-shrink cementitious grout 25kg",
+      "code": "GRT-25",
+      "quantity": 45,
+      "unit": "BAG"
+    },
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 10,
+      "unit": "LEN"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "15/04/2026",
+    "wrap": false,
+    "faint": true,
+    "stamp": false
+  }
+}

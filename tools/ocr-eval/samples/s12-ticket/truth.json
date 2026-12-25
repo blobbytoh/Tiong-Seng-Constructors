@@ -1,0 +1,37 @@
+{
+  "id": "s12-ticket",
+  "fields": {
+    "doNumber": "CFH-DO-2026-7011",
+    "supplierName": "Changi Fasteners & Hardware Pte Ltd",
+    "deliveryDate": "2026-01-14",
+    "poReference": "PO-TSC-43241",
+    "projectOrLocation": "Sengkang Community Club Upgrading"
+  },
+  "materials": [
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "Scaffold tube 48.3mm x 6m galvanised",
+      "code": "SCF-TUBE",
+      "quantity": 75,
+      "unit": "PCS"
+    },
+    {
+      "description": "Kempas timber 50 x 100 x 3.6m",
+      "code": "TMB-50",
+      "quantity": 90,
+      "unit": "PCS"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "14 Jan 2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

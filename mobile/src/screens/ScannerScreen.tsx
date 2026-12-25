@@ -15,6 +15,7 @@ import { ScannerHud } from '../components/ScannerHud';
 import { mapTrackingToView } from '../document/previewMapping';
 import { useDocumentTracking } from '../document/useDocumentTracking';
 import { OCR_PHOTO_QUALITY } from '../ocr/config';
+import { statusLabelFor } from '../ocr/doStatus';
 import { useDocumentOcr } from '../ocr/useDocumentOcr';
 import { DeliveryReviewScreen } from './DeliveryReviewScreen';
 
@@ -57,19 +58,29 @@ export function ScannerScreen() {
   // Still-image output for OCR. It shares the same mounted camera session as
   // the live frame stream, so OCR never stops the preview or tracking.
   const photoOutput = usePhotoOutput({
-    targetResolution: CommonResolutions.FHD_16_9,
+    // Full-sensor 4:3 stills give the most pixels per character for OCR.
+    targetResolution: CommonResolutions.UHD_4_3,
     containerFormat: 'jpeg',
     quality: OCR_PHOTO_QUALITY,
-    qualityPrioritization: 'balanced',
+    qualityPrioritization: 'quality',
   });
   const ocr = useDocumentOcr(
     isStreamEnabled,
     tracking.snapshot.state,
     tracking.snapshot.confidence,
     photoOutput,
+    tracking.tracker,
   );
   const isOcrActive =
     ocr.phase === 'capturing' || ocr.phase === 'recognizing';
+  // The AR label stays on the scanned page from the lookup until the worker
+  // dismisses it, scans again, or the page leaves the view.
+  const statusLabel =
+    ocr.phase === 'checking'
+      ? statusLabelFor(null)
+      : (ocr.phase === 'status' || ocr.phase === 'processing') && ocr.doStatus !== null
+        ? statusLabelFor(ocr.doStatus)
+        : null;
   const { scan: ocrScan, scanNext: ocrScanNext } = ocr;
 
   // OCR finished: open the review page with the full document data.
@@ -206,6 +217,7 @@ export function ScannerScreen() {
         quad={viewQuad}
         state={tracking.snapshot.state}
         isOcrActive={isOcrActive}
+        statusLabel={statusLabel}
       />
 
       <ScannerHud

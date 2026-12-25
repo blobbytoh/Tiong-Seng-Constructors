@@ -1,0 +1,91 @@
+{
+  "id": "s10-grid-wrap",
+  "fields": {
+    "doNumber": "DO112480",
+    "supplierName": "Senoko Timber & Board Pte Ltd",
+    "deliveryDate": "2026-02-24",
+    "poReference": "PO-TSC-73879",
+    "projectOrLocation": "Bayshore Park Condominium Phase 2"
+  },
+  "materials": [
+    {
+      "description": "Expansion joint filler board 20mm to SS 560:2016, cut and bent per BBS",
+      "code": "EXP-JNT",
+      "quantity": 25,
+      "unit": "PCS"
+    },
+    {
+      "description": "Non-shrink cementitious grout 25kg to SS 560:2016, cut and bent per BBS",
+      "code": "GRT-25",
+      "quantity": 45,
+      "unit": "BAG"
+    },
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m to SS 560:2016, cut and bent per BBS",
+      "code": "BRC-A10",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "PVC armoured cable 4C 16sqmm",
+      "code": "CBL-4C",
+      "quantity": 250,
+      "unit": "M"
+    },
+    {
+      "description": "Kempas timber 50 x 100 x 3.6m (supplied in bundles of 10, tagged by grid line)",
+      "code": "TMB-50",
+      "quantity": 40,
+      "unit": "PCS"
+    },
+    {
+      "description": "Self drilling screw M10 x 25",
+      "code": "SC-M10",
+      "quantity": 20,
+      "unit": "BOX"
+    },
+    {
+      "description": "Ready mixed concrete Grade C32/40",
+      "code": "RMC-C32",
+      "quantity": 7.5,
+      "unit": "M3"
+    },
+    {
+      "description": "Waterproofing membrane primer 20L (supplied in bundles of 10, tagged by grid line)",
+      "code": "WP-20L",
+      "quantity": 5,
+      "unit": "PAIL"
+    },
+    {
+      "description": "Marine plywood 18mm 1220 x 2440, delivered on pallets with shrink wrap",
+      "code": "PLY-18",
+      "quantity": 40,
+      "unit": "SHT"
+    },
+    {
+      "description": "High tensile rebar T16 x 12m, delivered on pallets with shrink wrap",
+      "code": "RB-T16-12",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "High tensile rebar T13 x 12m per approved shop drawing rev C",
+      "code": "RB-T13-12",
+      "quantity": 120,
+      "unit": "PCS"
+    },
+    {
+      "description": "Scaffold tube 48.3mm x 6m galvanised (supplied in bundles of 10, tagged by grid line)",
+      "code": "SCF-TUBE",
+      "quantity": 50,
+      "unit": "PCS"
+    }
+  ],
+  "variant": {
+    "template": "grid",
+    "dateText": "24/02/2026",
+    "wrap": true,
+    "faint": false,
+    "stamp": false
+  }
+}

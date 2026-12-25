@@ -1,0 +1,109 @@
+{
+  "id": "s05-long-table",
+  "fields": {
+    "doNumber": "PES-DO-2026-7899",
+    "supplierName": "Pioneer Electrical Supplies Pte Ltd",
+    "deliveryDate": "2026-12-20",
+    "poReference": "PO-TSC-23937",
+    "projectOrLocation": "Jurong Lake District Office Tower B"
+  },
+  "materials": [
+    {
+      "description": "uPVC drainage pipe 110mm x 3m",
+      "code": "PVC-110",
+      "quantity": 10,
+      "unit": "LEN"
+    },
+    {
+      "description": "Expansion joint filler board 20mm",
+      "code": "EXP-JNT",
+      "quantity": 15,
+      "unit": "PCS"
+    },
+    {
+      "description": "Hex bolt M12 x 75 c/w nut and washer",
+      "code": "SB-M12",
+      "quantity": 4,
+      "unit": "BOX"
+    },
+    {
+      "description": "Kempas timber 50 x 100 x 3.6m",
+      "code": "TMB-50",
+      "quantity": 40,
+      "unit": "PCS"
+    },
+    {
+      "description": "Self drilling screw M10 x 25",
+      "code": "SC-M10",
+      "quantity": 12,
+      "unit": "BOX"
+    },
+    {
+      "description": "Scaffold tube 48.3mm x 6m galvanised",
+      "code": "SCF-TUBE",
+      "quantity": 100,
+      "unit": "PCS"
+    },
+    {
+      "description": "Ready mixed concrete Grade C32/40",
+      "code": "RMC-C32",
+      "quantity": 9,
+      "unit": "M3"
+    },
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 35,
+      "unit": "PCS"
+    },
+    {
+      "description": "High tensile rebar T13 x 12m",
+      "code": "RB-T13-12",
+      "quantity": 120,
+      "unit": "PCS"
+    },
+    {
+      "description": "Ordinary Portland Cement 50kg",
+      "code": "OPC-50",
+      "quantity": 80,
+      "unit": "BAG"
+    },
+    {
+      "description": "Lightweight concrete block 100mm",
+      "code": "BLK-100",
+      "quantity": 300,
+      "unit": "NOS"
+    },
+    {
+      "description": "Washed river sand",
+      "code": "SAND-W",
+      "quantity": 8,
+      "unit": "TON"
+    },
+    {
+      "description": "Marine plywood 18mm 1220 x 2440",
+      "code": "PLY-18",
+      "quantity": 25,
+      "unit": "SHT"
+    },
+    {
+      "description": "High tensile rebar T16 x 12m",
+      "code": "RB-T16-12",
+      "quantity": 50,
+      "unit": "PCS"
+    },
+    {
+      "description": "Non-shrink cementitious grout 25kg",
+      "code": "GRT-25",
+      "quantity": 45,
+      "unit": "BAG"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "20/12/2026",
+    "wrap": false,
+    "faint": false,
+    "stamp": false
+  }
+}

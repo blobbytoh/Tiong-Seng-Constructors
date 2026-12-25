@@ -1,4 +1,5 @@
 import { OCR_MAX_OTHER_LINES } from './config';
+import type { LayoutTable } from './layout';
 import type {
   ExtractedDocument,
   ExtractedField,
@@ -6,7 +7,15 @@ import type {
 } from './types';
 
 export interface DeliveryOrderParseInput {
+  /** ML Kit's plain text. Kept as rawText for verification. */
   text: string;
+  /**
+   * Logical lines rebuilt from ML Kit line positions (see ocr/layout.ts).
+   * When present, fields are read from these lines instead of `text`.
+   */
+  layoutLines?: string[];
+  /** Materials tables read by column (see ocr/layout.ts). */
+  layoutTables?: LayoutTable[];
 }
 
 const CORE_FIELD_KEYS = [
@@ -173,15 +182,19 @@ function extractIdentifierField(
 
 const DO_PATTERNS = [
   /\b(?:delivery\s*order|delivery\s*note)\s*(?:no\.?|number|#)?\b/i,
+  /\b(?:D\/O|DN|D\.N\.)\s*(?:no\.?|number|#)?\s*[:#-]/i,
+  /\b(?:ticket|docket)\s*(?:no\.?|number|#)\s*[:#-]?/i,
   /\bD\.?\s?O\.?\s*(?:no\.?|number|#)\b/i,
-  /\bDO\b(?=\s*[:#-]?\s*[A-Za-z0-9/-]*\d)/,
-  /\bDO\s*[:#-]/,
+  /(?:^|[^\w-])DO\b(?=\s*[:#]\s*\S*\d|\s+[A-Za-z0-9/-]*\d)/,
+  /(?:^|[^\w-])DO\s*[:#]/,
 ];
 
 const PO_PATTERNS = [
   /\bpurchase\s*order\s*(?:no\.?|number|#|ref\.?|reference)?\b/i,
+  /\b(?:cust(?:omer)?\.?\s*(?:po|p\/o|order)|P\/O)\s*(?:no\.?|number|#|ref\.?)?\s*[:#-]?/i,
+  /\byour\s*(?:ref(?:erence)?|order)\s*(?:no\.?|#)?\s*[:#-]?/i,
   /\bP\.?\s?O\.?\s*(?:no\.?|number|#|ref\.?|reference)\b/i,
-  /\bPO\b(?=\s*[:#-]?\s*[A-Za-z0-9/-]*\d)/,
+  /(?:^|[^\w-])PO\b(?=\s*[:#]\s*\S*\d|\s+[A-Za-z0-9/-]*\d)/,
   /\border\s*(?:no\.?|number|ref\.?|reference)\b/i,
   /\bour\s*order\b/i,
 ];
@@ -385,12 +398,12 @@ function findDateInLine(
   }
 
   const dayMonthName = line.match(
-    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?\s+(\d{4})\b/i,
+    /\b(\d{1,2})(?:st|nd|rd|th)?(?:\s+|\s*[-./]\s*)(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?(?:\s+|\s*[-./]\s*)(\d{4}|\d{2})\b/i,
   );
   if (dayMonthName) {
     const month = MONTHS[dayMonthName[2].slice(0, 3).toLowerCase()];
     const iso = makeIsoDate(
-      Number(dayMonthName[3]),
+      expandYear(Number(dayMonthName[3])),
       month,
       Number(dayMonthName[1]),
     );
@@ -515,7 +528,7 @@ function extractDateField(lines: string[], used: Set<number>): RawMatch {
 
 const PROJECT_PATTERNS = [
   /\b(?:project\s*name|job\s*site|site\s*name|delivery\s*location|delivery\s*address|shipping\s*address)\s*(?:name)?\s*[:-]?/i,
-  /\b(?:project|site|location|address)\s*[:-]/i,
+  /\b(?:project|site|location|address|job|consignee)\s*[:-]/i,
   /^\s*(?:deliver\s*to|ship\s*to)\b\s*[:-]?/i,
 ];
 
@@ -681,7 +694,7 @@ function extractAcknowledgement(lines: string[], used: Set<number>): RawMatch {
 // ---------------------------------------------------------------------------
 
 const UNIT_WORDS =
-  'pcs?|pieces?|units?|nos?|ea|each|bags?|boxes?|rolls?|sheets?|pairs?|sets?|bundles?|packs?|packets?|dozen|dzn|kg|tons?|tonnes?|m2|m3|sqm|cum|lm|litres?|ltrs?|l|lengths?|bars?|coils?|pails?|drums?|sacks?|tins?|tubes?|cartons?|ctn|m';
+  'pcs?|pieces?|units?|nos?|ea|each|bags?|box|boxes|rolls?|sheets?|shts?|lens?|lgths?|pkts?|btls?|bottles?|pairs?|sets?|bundles?|packs?|packets?|dozen|dzn|kg|tons?|tonnes?|m2|m3|sqm|cum|lm|litres?|ltrs?|l|lengths?|bars?|coils?|pails?|drums?|sacks?|tins?|tubes?|cartons?|ctn|m';
 
 const QTY_UNIT_PATTERN = new RegExp(
   `(?:^|[^A-Za-z0-9.])(\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)\\s+(${UNIT_WORDS})(?![A-Za-z0-9])\\.?`,
@@ -719,6 +732,18 @@ const UNIT_ALIASES: Record<string, string> = {
   packs: 'packs',
   packet: 'packets',
   packets: 'packets',
+  len: 'lengths',
+  lens: 'lengths',
+  lgth: 'lengths',
+  lgths: 'lengths',
+  sht: 'sheets',
+  shts: 'sheets',
+  pkt: 'packets',
+  pkts: 'packets',
+  btl: 'bottles',
+  btls: 'bottles',
+  bottle: 'bottles',
+  bottles: 'bottles',
   length: 'lengths',
   lengths: 'lengths',
   bar: 'bars',
@@ -758,7 +783,7 @@ const UNIT_ALIASES: Record<string, string> = {
   dzn: 'dozen',
 };
 
-function normalizeUnit(raw: string): string {
+export function normalizeUnit(raw: string): string {
   const key = raw.toLowerCase().replace(/\.+$/, '');
   return UNIT_ALIASES[key] ?? key;
 }
@@ -988,6 +1013,195 @@ function parseMaterialLine(
   };
 }
 
+interface TableRoles {
+  description: number;
+  code: number;
+  quantity: number;
+  unit: number;
+  specification: number;
+}
+
+/** Map header cells to what each column holds; -1 when absent. */
+function tableRoles(header: string[]): TableRoles {
+  const find = (pattern: RegExp, skip: number[] = []) =>
+    header.findIndex((cell, index) => !skip.includes(index) && pattern.test(cell));
+  // "Qty Delivered" beats "Qty Ordered" when both are present.
+  let quantity = find(/\b(?:qty|quantity|qnty)\b.*\b(?:deliver|supplied|sent)/i);
+  if (quantity < 0) {
+    quantity = find(/\b(?:qty|quantity|qnty)\b/i);
+  }
+  const unit = find(/\b(?:uom|unit|u\/m|units)\b/i, [quantity]);
+  const code = find(
+    /\b(?:code|part\s*(?:no|number)|sku|catalog(?:ue)?|model|item\s*(?:no|code))\b/i,
+    [quantity, unit],
+  );
+  let description = find(
+    /\b(?:description|particulars|materials?|products?|goods|details?)\b/i,
+    [quantity, unit, code],
+  );
+  if (description < 0) {
+    description = find(/^\s*items?\s*$/i, [quantity, unit, code]);
+  }
+  const specification = find(/\b(?:size|spec(?:ification)?s?|dimensions?|grade)\b/i, [
+    quantity,
+    unit,
+    code,
+    description,
+  ]);
+  return { description, code, quantity, unit, specification };
+}
+
+/** Undo common OCR digit confusions in a cell that should be a number. */
+function fixDigits(cell: string): string {
+  return cell.replace(/[A-Za-z0-9.,]+/g, token => {
+    const digits = token.replace(/[^0-9]/g, '').length;
+    if (digits === 0 || digits < token.replace(/[.,]/g, '').length / 2) {
+      return token;
+    }
+    return token
+      .replace(/[Oo]/g, '0')
+      .replace(/[Il|]/g, '1')
+      .replace(/S/g, '5')
+      .replace(/B/g, '8');
+  });
+}
+
+const DIGIT_LOOKALIKES: Record<string, string> = { O: '0', o: '0', I: '1', l: '1', S: '5', B: '8' };
+
+/**
+ * Fix digit look-alikes inside an item code, one dash- or slash-separated
+ * part at a time: "SB-MI2" -> "SB-M12", "PVC-I1O" -> "PVC-110". A part is
+ * changed only when it already holds a digit and everything after its first
+ * character is a digit or a look-alike, so words such as "SAND" stay.
+ */
+export function fixCodeDigits(code: string): string {
+  return code
+    .split(/([-/])/)
+    .map(part => {
+      if (!/\d/.test(part) || part.length < 2) {
+        return part;
+      }
+      const map = (text: string) => text.replace(/[OoIlSB]/g, ch => DIGIT_LOOKALIKES[ch]);
+      if (/^[0-9OoIlSB]+$/.test(part)) {
+        return map(part);
+      }
+      const tail = part.slice(1);
+      return /^[0-9OoIlSB]+$/.test(tail) ? part[0] + map(tail) : part;
+    })
+    .join('');
+}
+
+function parseTableRow(
+  cells: string[],
+  roles: TableRoles,
+): ExtractedMaterial | null {
+  const cell = (index: number) => (index >= 0 ? collapse(cells[index] ?? '') : '');
+  const description = cell(roles.description);
+  const codeCell = cell(roles.code).split(' ')[0];
+  let code: string | null = codeCell ? fixCodeDigits(codeCell) : null;
+  const qtyCell = fixDigits(cell(roles.quantity));
+  const qtyMatch = qtyCell.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/);
+  const quantityText = qtyMatch ? qtyMatch[0] : null;
+  const quantity = quantityText !== null ? normalizeQty(quantityText) : null;
+
+  let unit: string | null = null;
+  const unitCell = cell(roles.unit).replace(/[.,;:]+$/, '');
+  if (unitCell && /^[A-Za-z][A-Za-z0-9³²]{0,7}$/.test(unitCell)) {
+    unit = normalizeUnit(unitCell.replace('³', '3').replace('²', '2'));
+  } else {
+    // "20 BAGS" in one quantity cell.
+    const trailing = qtyCell.replace(quantityText ?? '', ' ').trim().split(/\s+/)[0] ?? '';
+    if (trailing && UNIT_TOKEN_PATTERN.test(trailing)) {
+      unit = normalizeUnit(trailing);
+    }
+  }
+
+  const descriptionValid = /[A-Za-z]{2,}/.test(description);
+  if (code === null && descriptionValid) {
+    // Without a code column, a code-like first word of the description.
+    const first = description.split(' ')[0];
+    if (roles.code < 0 && isCodeLikeToken(first) && /[-/]/.test(first)) {
+      code = first;
+    }
+  }
+  if (!descriptionValid && code === null) {
+    return null;
+  }
+  if (quantity === null && unit === null && code === null) {
+    return null;
+  }
+
+  let confidence: number;
+  if (quantity !== null && unit !== null && descriptionValid) {
+    confidence = code !== null || roles.code < 0 ? 0.9 : 0.85;
+  } else if (descriptionValid && quantity !== null) {
+    confidence = 0.64;
+  } else if (descriptionValid && unit !== null) {
+    confidence = 0.58;
+  } else {
+    confidence = 0.5;
+  }
+  const rawText = cells.filter(Boolean).join('  ');
+  return {
+    description: descriptionValid ? description : null,
+    code,
+    specification: cell(roles.specification) || null,
+    quantity,
+    quantityText,
+    unit,
+    rawText,
+    confidence,
+    needsReview: confidence < 0.75,
+  };
+}
+
+/** Materials from tables read by column, or null when no table fits. */
+function parseTableMaterials(tables: LayoutTable[]): ExtractedMaterial[] | null {
+  const materials: ExtractedMaterial[] = [];
+  let usable = false;
+  for (const table of tables) {
+    const roles = tableRoles(table.header);
+    if (roles.quantity < 0 || (roles.description < 0 && roles.code < 0)) {
+      continue;
+    }
+    usable = true;
+    for (const row of table.rows) {
+      const material = parseTableRow(row, roles);
+      if (material !== null) {
+        materials.push(material);
+      }
+    }
+  }
+  return usable ? materials : null;
+}
+
+/**
+ * When the layout step read a usable table by column, mark the table's
+ * lines as used and return its materials. Returns null otherwise.
+ */
+function reserveTableLines(
+  lines: string[],
+  used: Set<number>,
+  tables: LayoutTable[],
+): ExtractedMaterial[] | null {
+  const materials = tables.length > 0 ? parseTableMaterials(tables) : null;
+  if (materials === null) {
+    return null;
+  }
+  const headerIndex = lines.findIndex(line => looksLikeMaterialHeader(line));
+  if (headerIndex < 0) {
+    return null;
+  }
+  used.add(headerIndex);
+  for (let index = headerIndex + 1; index < lines.length; index += 1) {
+    if (MATERIAL_STOP_PATTERN.test(lines[index])) {
+      break;
+    }
+    used.add(index);
+  }
+  return materials;
+}
+
 function parseMaterials(
   lines: string[],
   used: Set<number>,
@@ -1069,8 +1283,11 @@ export function parseDeliveryOrder(
   input: DeliveryOrderParseInput,
 ): ExtractedDocument {
   const rawText = input.text ?? '';
-  const lines = rawText
-    .split(/\r?\n/)
+  const sourceLines =
+    input.layoutLines !== undefined && input.layoutLines.length > 0
+      ? input.layoutLines
+      : rawText.split(/\r?\n/);
+  const lines = sourceLines
     .map(cleanValue)
     .filter(line => line.length > 0);
 
@@ -1080,6 +1297,10 @@ export function parseDeliveryOrder(
       used.add(index);
     }
   };
+
+  // Table rows never hold header fields. Reserve them first, so a "Remarks"
+  // column header cannot pull material rows into the remarks field.
+  const table = reserveTableLines(lines, used, input.layoutTables ?? []);
 
   const doMatch = extractIdentifierField(lines, used, DO_PATTERNS);
   markUsed(doMatch);
@@ -1108,9 +1329,15 @@ export function parseDeliveryOrder(
   const ackMatch = extractAcknowledgement(lines, used);
   markUsed(ackMatch);
 
-  const { materials, consumed: materialLines } = parseMaterials(lines, used);
-  for (const index of materialLines) {
-    used.add(index);
+  let materials: ExtractedMaterial[];
+  if (table !== null) {
+    materials = table;
+  } else {
+    const parsed = parseMaterials(lines, used);
+    materials = parsed.materials;
+    for (const index of parsed.consumed) {
+      used.add(index);
+    }
   }
 
   const fields: ExtractedDocument['fields'] = {

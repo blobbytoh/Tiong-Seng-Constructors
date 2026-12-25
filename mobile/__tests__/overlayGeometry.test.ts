@@ -77,3 +77,52 @@ describe('overlay geometry', () => {
     expect(reading.fill).not.toBe(tracking.fill);
   });
 });
+
+describe('buildStatusLabelGeometry', () => {
+  const { buildStatusLabelGeometry, STATUS_LABEL_MAX_TILT } =
+    require('../src/components/overlayGeometry') as typeof import('../src/components/overlayGeometry');
+  const page = (tilt = 0): [
+    { x: number; y: number },
+    { x: number; y: number },
+    { x: number; y: number },
+    { x: number; y: number },
+  ] => [
+    { x: 100, y: 300 - tilt },
+    { x: 300, y: 300 + tilt },
+    { x: 300, y: 600 },
+    { x: 100, y: 600 },
+  ];
+
+  it('sits just above the page top edge, centred on it', () => {
+    const g = buildStatusLabelGeometry(page(), 160, 44, 400, 800);
+    expect(g.placement).toBe('above');
+    expect(g.cx).toBeCloseTo(200);
+    expect(g.cy).toBeCloseTo(300 - 12 - 22);
+    expect(g.angle).toBeCloseTo(0);
+  });
+
+  it('turns with a tilted page but never more than the limit', () => {
+    const small = buildStatusLabelGeometry(page(10), 160, 44, 400, 800);
+    expect(small.angle).toBeGreaterThan(0);
+    expect(small.angle).toBeLessThan(STATUS_LABEL_MAX_TILT);
+    const steep = buildStatusLabelGeometry(page(150), 160, 44, 400, 800);
+    expect(steep.angle).toBeCloseTo(STATUS_LABEL_MAX_TILT);
+  });
+
+  it('moves inside the page when there is no room above it', () => {
+    const shifted = page();
+    shifted[0].y = 10;
+    shifted[1].y = 10;
+    const g = buildStatusLabelGeometry(shifted, 160, 44, 400, 800);
+    expect(g.placement).toBe('inside');
+    expect(g.cy).toBeCloseTo(10 + 12 + 22);
+  });
+
+  it('keeps the label on screen near the side edges', () => {
+    const shifted = page();
+    shifted[0].x = -200;
+    shifted[1].x = 20;
+    const g = buildStatusLabelGeometry(shifted, 160, 44, 400, 800);
+    expect(g.cx).toBeGreaterThanOrEqual(8 + 80);
+  });
+});

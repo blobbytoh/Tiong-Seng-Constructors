@@ -34,6 +34,34 @@ export interface DocumentFrameResult {
 }
 
 /**
+ * Result of straightening a captured still photo of a document.
+ *
+ * The document is found again on the full-resolution photo with the same
+ * detector the live tracker uses, then warped to a flat, upright page.
+ */
+export interface RectifyResult {
+  /** True when a document was found and the output files were written. */
+  ok: boolean;
+  /** Why rectification failed, or an empty string. */
+  error: string;
+  /** Straightened colour page (JPEG). Kept as the scan image. */
+  outputPath: string;
+  /** Contrast-enhanced copy for OCR (JPEG). */
+  enhancedPath: string;
+  /** Output size in pixels. */
+  width: number;
+  height: number;
+  /** Detected corners in upright photo pixels: x0, y0, ... x3, y3. */
+  corners: number[];
+  /** Detection confidence from 0 to 1. */
+  confidence: number;
+  /** Variance of the Laplacian on the page. Higher is sharper. */
+  sharpness: number;
+  /** Time spent in native code, in milliseconds. */
+  processingMs: number;
+}
+
+/**
  * Stateful native OpenCV document tracker.
  *
  * The JS frame worklet calls `processFrame` synchronously with the Y plane
@@ -52,4 +80,15 @@ export interface DocumentTracker
   ): DocumentFrameResult;
 
   reset(): void;
+
+  /**
+   * Find the document on a captured JPEG, warp it flat and upright, and write
+   * a straightened copy plus an enhanced copy for OCR. Runs on a background
+   * thread. Stateless: it does not touch the live tracking state.
+   */
+  rectifyDocument(
+    inputPath: string,
+    outputPath: string,
+    enhancedPath: string,
+  ): Promise<RectifyResult>;
 }

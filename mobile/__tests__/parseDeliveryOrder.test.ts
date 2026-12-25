@@ -1,4 +1,4 @@
-import { parseDeliveryOrder } from '../src/ocr/parseDeliveryOrder';
+import { fixCodeDigits, parseDeliveryOrder } from '../src/ocr/parseDeliveryOrder';
 
 describe('parseDeliveryOrder', () => {
   it('extracts fields and a materials table from a common delivery order layout', () => {
@@ -167,5 +167,19 @@ describe('parseDeliveryOrder', () => {
     expect(result.fields.receivingAcknowledgement.value).toBe(
       'Received in good order',
     );
+  });
+});
+
+describe('fixCodeDigits', () => {
+  it('fixes digit look-alikes inside code parts', () => {
+    expect(fixCodeDigits('SB-MI2')).toBe('SB-M12');
+    expect(fixCodeDigits('PVC-I1O')).toBe('PVC-110');
+  });
+
+  it('leaves letters-only parts and normal codes alone', () => {
+    expect(fixCodeDigits('SAND-W')).toBe('SAND-W');
+    expect(fixCodeDigits('OPC-50')).toBe('OPC-50');
+    expect(fixCodeDigits('RB-T13-12')).toBe('RB-T13-12');
+    expect(fixCodeDigits('WP-20L')).toBe('WP-20L');
   });
 });

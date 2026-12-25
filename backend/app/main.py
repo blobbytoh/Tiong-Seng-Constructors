@@ -7,7 +7,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -19,11 +19,14 @@ from sqlalchemy.orm import Session, selectinload
 from .database import get_db, init_db, storage_dir
 from .matching import match_delivery
 from .models import Delivery, DeliveryItem, PurchaseOrder, utcnow
-from .normalize import convert_quantity
+from .normalize import convert_quantity, normalize_code, text_similarity
+from .ocr_extract import LlmFailed, LlmUnavailable, extract_document
 from .schemas import (
     ConfirmRequest,
     DeliveryDetail,
+    ExtractedDocument,
     DeliveryItemOut,
+    DeliveryLookup,
     DeliverySummary,
     PurchaseOrderItemOut,
     PurchaseOrderOut,
@@ -87,6 +90,58 @@ def _delivery_query():
 
 def _load_delivery(db: Session, delivery_id: int) -> Delivery | None:
     return db.scalar(_delivery_query().where(Delivery.id == delivery_id))
+
+
+# Below this supplier similarity, two deliveries with the same DO number are
+# treated as different suppliers that happen to reuse a number.
+SAME_SUPPLIER_MIN_SIMILARITY = 0.5
+
+
+def _find_saved_delivery(
+    db: Session,
+    do_number: str | None,
+    supplier_name: str | None = None,
+    *,
+    exclude_scan_id: str | None = None,
+) -> Delivery | None:
+    """The saved delivery with this DO number, or None.
+
+    DO numbers are compared without case, spaces or punctuation. When both
+    sides name a supplier, a clearly different supplier is not a match. The
+    table is small, so rows are compared in Python and no index is needed.
+    """
+    key = normalize_code(do_number)
+    if not key:
+        return None
+    statement = (
+        _delivery_query()
+        .where(Delivery.do_number.is_not(None))
+        .order_by(Delivery.id.desc())
+    )
+    best: Delivery | None = None
+    best_score = -1.0
+    for delivery in db.scalars(statement).all():
+        if exclude_scan_id is not None and delivery.scan_id == exclude_scan_id:
+            continue
+        if normalize_code(delivery.do_number) != key:
+            continue
+        if supplier_name and delivery.supplier_name:
+            score = text_similarity(supplier_name, delivery.supplier_name)
+            if score < SAME_SUPPLIER_MIN_SIMILARITY:
+                continue
+        else:
+            score = SAME_SUPPLIER_MIN_SIMILARITY
+        if score > best_score:
+            best, best_score = delivery, score
+    return best
+
+
+def _lookup_status(delivery: Delivery) -> str:
+    if delivery.status == "rejected":
+        return "rejected"
+    if delivery.status == "flagged":
+        return "needs_review"
+    return "processed"
 
 
 def _iso(value) -> str | None:
@@ -295,6 +350,51 @@ def list_purchase_orders(db: Session = Depends(get_db)) -> list[PurchaseOrderOut
     ]
 
 
+MAX_OCR_IMAGE_BYTES = 8 * 1024 * 1024
+
+
+@app.post("/api/ocr/extract", response_model=ExtractedDocument)
+def extract_ocr(
+    image: UploadFile = File(...),
+    extracted: str = Form(...),
+    layout_text: str = Form(default="", alias="layoutText"),
+) -> ExtractedDocument:
+    """Improve the phone's OCR result with the AI fallback.
+
+    The phone sends the rectified page image, its own parsed result and the
+    layout text. The response has the same shape as the phone's result, with
+    a `source` on each field. 503 means the fallback is not configured, and
+    502 means the model call failed. In both cases the phone keeps its own
+    result.
+    """
+    try:
+        device = ExtractedDocument.model_validate_json(extracted)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "message": "Invalid extracted document.",
+                "errors": json.loads(exc.json(include_url=False))[:5],
+            },
+        ) from exc
+
+    content_type = (image.content_type or "image/jpeg").lower()
+    if not content_type.startswith("image/"):
+        raise HTTPException(status_code=415, detail="Upload a JPEG or PNG image.")
+    data = image.file.read(MAX_OCR_IMAGE_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="The image upload is empty.")
+    if len(data) > MAX_OCR_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="The image is larger than 8 MB.")
+
+    try:
+        return extract_document(data, content_type, device, layout_text)
+    except LlmUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LlmFailed as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
 @app.post("/api/deliveries/verify", response_model=VerificationResult)
 def verify_delivery(
     request: VerifyRequest, db: Session = Depends(get_db)
@@ -329,6 +429,25 @@ def confirm_delivery(
     if existing is not None:
         response.status_code = 200
         return _detail(existing)
+
+    duplicate = _find_saved_delivery(
+        db,
+        request.corrected_extracted.fields.do_number.value,
+        request.corrected_extracted.fields.supplier_name.value,
+        exclude_scan_id=request.scan_id,
+    )
+    if duplicate is not None:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": (
+                    f"DO {duplicate.do_number} was already processed. "
+                    "It was not saved again."
+                ),
+                "code": "duplicate_do",
+                "delivery": _summary(duplicate).model_dump(by_alias=True, mode="json"),
+            },
+        )
 
     purchase_orders = _load_purchase_orders(db)
     verification = match_delivery(
@@ -428,6 +547,23 @@ def confirm_delivery(
     saved = _load_delivery(db, delivery.id)
     assert saved is not None
     return _detail(saved)
+
+
+@app.get("/api/deliveries/lookup", response_model=DeliveryLookup)
+def lookup_delivery(
+    do_number: str = Query(..., alias="doNumber", min_length=1, max_length=120),
+    supplier: str | None = Query(default=None, max_length=200),
+    db: Session = Depends(get_db),
+) -> DeliveryLookup:
+    """Tell the scanner whether this DO was already saved. Read only and fast."""
+    delivery = _find_saved_delivery(db, do_number, supplier)
+    if delivery is None:
+        return DeliveryLookup(status="unprocessed", do_number=do_number)
+    return DeliveryLookup(
+        status=_lookup_status(delivery),
+        do_number=delivery.do_number,
+        delivery=_summary(delivery),
+    )
 
 
 @app.get("/api/deliveries", response_model=list[DeliverySummary])

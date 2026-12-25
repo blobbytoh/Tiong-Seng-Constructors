@@ -1,0 +1,55 @@
+{
+  "id": "s02-two-col-wrap",
+  "fields": {
+    "doNumber": "TBS-DO-2026-1960",
+    "supplierName": "Tuas Bay Steel Trading Pte Ltd",
+    "deliveryDate": "2026-02-18",
+    "poReference": "PO-TSC-35956",
+    "projectOrLocation": "Punggol North Primary School Extension"
+  },
+  "materials": [
+    {
+      "description": "Kempas timber 50 x 100 x 3.6m",
+      "code": "TMB-50",
+      "quantity": 64,
+      "unit": "PCS"
+    },
+    {
+      "description": "BRC wire mesh A10 2.4m x 4.8m",
+      "code": "BRC-A10",
+      "quantity": 20,
+      "unit": "PCS"
+    },
+    {
+      "description": "Self drilling screw M10 x 25",
+      "code": "SC-M10",
+      "quantity": 12,
+      "unit": "BOX"
+    },
+    {
+      "description": "Waterproofing membrane primer 20L per approved shop drawing rev C",
+      "code": "WP-20L",
+      "quantity": 8,
+      "unit": "PAIL"
+    },
+    {
+      "description": "Expansion joint filler board 20mm",
+      "code": "EXP-JNT",
+      "quantity": 15,
+      "unit": "PCS"
+    },
+    {
+      "description": "Washed river sand",
+      "code": "SAND-W",
+      "quantity": 12.5,
+      "unit": "TON"
+    }
+  ],
+  "variant": {
+    "template": "classic",
+    "dateText": "18 Feb 2026",
+    "wrap": true,
+    "faint": false,
+    "stamp": false
+  }
+}

@@ -15,9 +15,14 @@
 
 // Forward declaration of `DocumentFrameResult` to properly resolve imports.
 namespace margelo::nitro::tiongseng::documenttracker { struct DocumentFrameResult; }
+// Forward declaration of `RectifyResult` to properly resolve imports.
+namespace margelo::nitro::tiongseng::documenttracker { struct RectifyResult; }
 
 #include "DocumentFrameResult.hpp"
 #include <NitroModules/ArrayBuffer.hpp>
+#include "RectifyResult.hpp"
+#include <NitroModules/Promise.hpp>
+#include <string>
 
 namespace margelo::nitro::tiongseng::documenttracker {
 
@@ -52,6 +57,7 @@ namespace margelo::nitro::tiongseng::documenttracker {
       // Methods
       virtual DocumentFrameResult processFrame(const std::shared_ptr<ArrayBuffer>& luma, double width, double height, double bytesPerRow, double timestampMs) = 0;
       virtual void reset() = 0;
+      virtual std::shared_ptr<Promise<RectifyResult>> rectifyDocument(const std::string& inputPath, const std::string& outputPath, const std::string& enhancedPath) = 0;
 
     protected:
       // Hybrid Setup

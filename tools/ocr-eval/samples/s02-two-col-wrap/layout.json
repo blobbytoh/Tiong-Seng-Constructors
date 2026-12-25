@@ -1,0 +1,1325 @@
+{
+ "width": 1240,
+ "height": 1754,
+ "text": "Tuas Bay Steel Trading Pte Ltd\n7 Tuas Avenue 21, Singapore 638900 Tel: 63493875\nDELIVERY ORDER\nBill To: Tiong Seng Contractors (Sample)\nSite: Punggol North Primary School Extension\nS/N\nItem Code\n1\nTMB-50\n2\nBRC-A10\n3\nSC-M10\n4\nWP-20L\n5\nEXP-JNT\n6\nSAND-W\nRemarks: Please call the site supervisor 30 minutes before arrival.\nReceived the above goods in good order and condition.\nReceived by: ____________________\nD/O No.: TBS-DO-2026-1960\nDelivery Date: 18 Feb 2026\nYour Ref: PO-TSC-35956\nDescription\nKempas timber 50 x 100 x 3.6m\nBRC wire mesh A10 2.4m x 4.8m\nSelf drilling screw M10 x 25\nWaterproofing membrane primer 20L\nper approved shop drawing rev C\nExpansion joint filler board 20mm\nWashed river sand\nDate: ______________\nSAMPLE - NOT A REAL DOCUMENT\nQty\nUnit\n64\nPCS\n20\nPCS\n12\nBOX\n8\nPAIL\n15\nPCS\n12.5\nTON",
+ "blocks": [
+  {
+   "text": "Tuas Bay Steel Trading Pte Ltd",
+   "lines": [
+    {
+     "text": "Tuas Bay Steel Trading Pte Ltd",
+     "corners": [
+      {
+       "x": 80,
+       "y": 70
+      },
+      {
+       "x": 518,
+       "y": 70
+      },
+      {
+       "x": 518,
+       "y": 103
+      },
+      {
+       "x": 80,
+       "y": 103
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "7 Tuas Avenue 21, Singapore 638900 Tel: 63493875",
+   "lines": [
+    {
+     "text": "7 Tuas Avenue 21, Singapore 638900 Tel: 63493875",
+     "corners": [
+      {
+       "x": 80,
+       "y": 110
+      },
+      {
+       "x": 461,
+       "y": 110
+      },
+      {
+       "x": 461,
+       "y": 127
+      },
+      {
+       "x": 80,
+       "y": 127
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "DELIVERY ORDER",
+   "lines": [
+    {
+     "text": "DELIVERY ORDER",
+     "corners": [
+      {
+       "x": 80,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 162
+      },
+      {
+       "x": 422,
+       "y": 200
+      },
+      {
+       "x": 80,
+       "y": 200
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Bill To: Tiong Seng Contractors (Sample)",
+   "lines": [
+    {
+     "text": "Bill To: Tiong Seng Contractors (Sample)",
+     "corners": [
+      {
+       "x": 80,
+       "y": 232
+      },
+      {
+       "x": 557,
+       "y": 232
+      },
+      {
+       "x": 557,
+       "y": 253
+      },
+      {
+       "x": 80,
+       "y": 253
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Site: Punggol North Primary School Extension",
+   "lines": [
+    {
+     "text": "Site: Punggol North Primary School Extension",
+     "corners": [
+      {
+       "x": 80,
+       "y": 268
+      },
+      {
+       "x": 620,
+       "y": 268
+      },
+      {
+       "x": 620,
+       "y": 289
+      },
+      {
+       "x": 80,
+       "y": 289
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "S/N",
+   "lines": [
+    {
+     "text": "S/N",
+     "corners": [
+      {
+       "x": 91,
+       "y": 377
+      },
+      {
+       "x": 121,
+       "y": 377
+      },
+      {
+       "x": 121,
+       "y": 397
+      },
+      {
+       "x": 91,
+       "y": 397
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Item Code",
+   "lines": [
+    {
+     "text": "Item Code",
+     "corners": [
+      {
+       "x": 232,
+       "y": 377
+      },
+      {
+       "x": 319,
+       "y": 377
+      },
+      {
+       "x": 319,
+       "y": 397
+      },
+      {
+       "x": 232,
+       "y": 397
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "1",
+   "lines": [
+    {
+     "text": "1",
+     "corners": [
+      {
+       "x": 91,
+       "y": 417
+      },
+      {
+       "x": 101,
+       "y": 417
+      },
+      {
+       "x": 101,
+       "y": 437
+      },
+      {
+       "x": 91,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "TMB-50",
+   "lines": [
+    {
+     "text": "TMB-50",
+     "corners": [
+      {
+       "x": 232,
+       "y": 417
+      },
+      {
+       "x": 296,
+       "y": 417
+      },
+      {
+       "x": 296,
+       "y": 437
+      },
+      {
+       "x": 232,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "2",
+   "lines": [
+    {
+     "text": "2",
+     "corners": [
+      {
+       "x": 91,
+       "y": 457
+      },
+      {
+       "x": 101,
+       "y": 457
+      },
+      {
+       "x": 101,
+       "y": 477
+      },
+      {
+       "x": 91,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC-A10",
+   "lines": [
+    {
+     "text": "BRC-A10",
+     "corners": [
+      {
+       "x": 232,
+       "y": 457
+      },
+      {
+       "x": 308,
+       "y": 457
+      },
+      {
+       "x": 308,
+       "y": 477
+      },
+      {
+       "x": 232,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "3",
+   "lines": [
+    {
+     "text": "3",
+     "corners": [
+      {
+       "x": 91,
+       "y": 497
+      },
+      {
+       "x": 101,
+       "y": 497
+      },
+      {
+       "x": 101,
+       "y": 517
+      },
+      {
+       "x": 91,
+       "y": 517
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SC-M10",
+   "lines": [
+    {
+     "text": "SC-M10",
+     "corners": [
+      {
+       "x": 232,
+       "y": 497
+      },
+      {
+       "x": 298,
+       "y": 497
+      },
+      {
+       "x": 298,
+       "y": 517
+      },
+      {
+       "x": 232,
+       "y": 517
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "4",
+   "lines": [
+    {
+     "text": "4",
+     "corners": [
+      {
+       "x": 91,
+       "y": 537
+      },
+      {
+       "x": 101,
+       "y": 537
+      },
+      {
+       "x": 101,
+       "y": 557
+      },
+      {
+       "x": 91,
+       "y": 557
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "WP-20L",
+   "lines": [
+    {
+     "text": "WP-20L",
+     "corners": [
+      {
+       "x": 232,
+       "y": 537
+      },
+      {
+       "x": 297,
+       "y": 537
+      },
+      {
+       "x": 297,
+       "y": 557
+      },
+      {
+       "x": 232,
+       "y": 557
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "5",
+   "lines": [
+    {
+     "text": "5",
+     "corners": [
+      {
+       "x": 91,
+       "y": 598
+      },
+      {
+       "x": 101,
+       "y": 598
+      },
+      {
+       "x": 101,
+       "y": 618
+      },
+      {
+       "x": 91,
+       "y": 618
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "EXP-JNT",
+   "lines": [
+    {
+     "text": "EXP-JNT",
+     "corners": [
+      {
+       "x": 232,
+       "y": 598
+      },
+      {
+       "x": 307,
+       "y": 598
+      },
+      {
+       "x": 307,
+       "y": 618
+      },
+      {
+       "x": 232,
+       "y": 618
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "6",
+   "lines": [
+    {
+     "text": "6",
+     "corners": [
+      {
+       "x": 91,
+       "y": 638
+      },
+      {
+       "x": 101,
+       "y": 638
+      },
+      {
+       "x": 101,
+       "y": 658
+      },
+      {
+       "x": 91,
+       "y": 658
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SAND-W",
+   "lines": [
+    {
+     "text": "SAND-W",
+     "corners": [
+      {
+       "x": 232,
+       "y": 638
+      },
+      {
+       "x": 305,
+       "y": 638
+      },
+      {
+       "x": 305,
+       "y": 658
+      },
+      {
+       "x": 232,
+       "y": 658
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+   "lines": [
+    {
+     "text": "Remarks: Please call the site supervisor 30 minutes before arrival.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 699
+      },
+      {
+       "x": 613,
+       "y": 699
+      },
+      {
+       "x": 613,
+       "y": 719
+      },
+      {
+       "x": 80,
+       "y": 719
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received the above goods in good order and condition.",
+   "lines": [
+    {
+     "text": "Received the above goods in good order and condition.",
+     "corners": [
+      {
+       "x": 80,
+       "y": 770
+      },
+      {
+       "x": 497,
+       "y": 770
+      },
+      {
+       "x": 497,
+       "y": 789
+      },
+      {
+       "x": 80,
+       "y": 789
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Received by: ____________________",
+   "lines": [
+    {
+     "text": "Received by: ____________________",
+     "corners": [
+      {
+       "x": 80,
+       "y": 850
+      },
+      {
+       "x": 372,
+       "y": 850
+      },
+      {
+       "x": 372,
+       "y": 869
+      },
+      {
+       "x": 80,
+       "y": 869
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "D/O No.: TBS-DO-2026-1960",
+   "lines": [
+    {
+     "text": "D/O No.: TBS-DO-2026-1960",
+     "corners": [
+      {
+       "x": 796,
+       "y": 232
+      },
+      {
+       "x": 1160,
+       "y": 232
+      },
+      {
+       "x": 1160,
+       "y": 253
+      },
+      {
+       "x": 796,
+       "y": 253
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Delivery Date: 18 Feb 2026",
+   "lines": [
+    {
+     "text": "Delivery Date: 18 Feb 2026",
+     "corners": [
+      {
+       "x": 796,
+       "y": 268
+      },
+      {
+       "x": 1098,
+       "y": 268
+      },
+      {
+       "x": 1098,
+       "y": 289
+      },
+      {
+       "x": 796,
+       "y": 289
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Your Ref: PO-TSC-35956",
+   "lines": [
+    {
+     "text": "Your Ref: PO-TSC-35956",
+     "corners": [
+      {
+       "x": 796,
+       "y": 304
+      },
+      {
+       "x": 1122,
+       "y": 304
+      },
+      {
+       "x": 1122,
+       "y": 325
+      },
+      {
+       "x": 796,
+       "y": 325
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Description",
+   "lines": [
+    {
+     "text": "Description",
+     "corners": [
+      {
+       "x": 529,
+       "y": 377
+      },
+      {
+       "x": 628,
+       "y": 377
+      },
+      {
+       "x": 628,
+       "y": 397
+      },
+      {
+       "x": 529,
+       "y": 397
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Kempas timber 50 x 100 x 3.6m",
+   "lines": [
+    {
+     "text": "Kempas timber 50 x 100 x 3.6m",
+     "corners": [
+      {
+       "x": 529,
+       "y": 417
+      },
+      {
+       "x": 783,
+       "y": 417
+      },
+      {
+       "x": 783,
+       "y": 437
+      },
+      {
+       "x": 529,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BRC wire mesh A10 2.4m x 4.8m",
+   "lines": [
+    {
+     "text": "BRC wire mesh A10 2.4m x 4.8m",
+     "corners": [
+      {
+       "x": 529,
+       "y": 457
+      },
+      {
+       "x": 794,
+       "y": 457
+      },
+      {
+       "x": 794,
+       "y": 477
+      },
+      {
+       "x": 529,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Self drilling screw M10 x 25",
+   "lines": [
+    {
+     "text": "Self drilling screw M10 x 25",
+     "corners": [
+      {
+       "x": 529,
+       "y": 497
+      },
+      {
+       "x": 748,
+       "y": 497
+      },
+      {
+       "x": 748,
+       "y": 517
+      },
+      {
+       "x": 529,
+       "y": 517
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Waterproofing membrane primer 20L\nper approved shop drawing rev C",
+   "lines": [
+    {
+     "text": "Waterproofing membrane primer 20L",
+     "corners": [
+      {
+       "x": 529,
+       "y": 537
+      },
+      {
+       "x": 824,
+       "y": 537
+      },
+      {
+       "x": 824,
+       "y": 557
+      },
+      {
+       "x": 529,
+       "y": 557
+      }
+     ],
+     "confidence": 0.95
+    },
+    {
+     "text": "per approved shop drawing rev C",
+     "corners": [
+      {
+       "x": 529,
+       "y": 558
+      },
+      {
+       "x": 795,
+       "y": 558
+      },
+      {
+       "x": 795,
+       "y": 578
+      },
+      {
+       "x": 529,
+       "y": 578
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Expansion joint filler board 20mm",
+   "lines": [
+    {
+     "text": "Expansion joint filler board 20mm",
+     "corners": [
+      {
+       "x": 529,
+       "y": 598
+      },
+      {
+       "x": 795,
+       "y": 598
+      },
+      {
+       "x": 795,
+       "y": 618
+      },
+      {
+       "x": 529,
+       "y": 618
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Washed river sand",
+   "lines": [
+    {
+     "text": "Washed river sand",
+     "corners": [
+      {
+       "x": 529,
+       "y": 638
+      },
+      {
+       "x": 679,
+       "y": 638
+      },
+      {
+       "x": 679,
+       "y": 658
+      },
+      {
+       "x": 529,
+       "y": 658
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Date: ______________",
+   "lines": [
+    {
+     "text": "Date: ______________",
+     "corners": [
+      {
+       "x": 492,
+       "y": 850
+      },
+      {
+       "x": 670,
+       "y": 850
+      },
+      {
+       "x": 670,
+       "y": 869
+      },
+      {
+       "x": 492,
+       "y": 869
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "SAMPLE - NOT A REAL DOCUMENT",
+   "lines": [
+    {
+     "text": "SAMPLE - NOT A REAL DOCUMENT",
+     "corners": [
+      {
+       "x": 869,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 24
+      },
+      {
+       "x": 1160,
+       "y": 40
+      },
+      {
+       "x": 869,
+       "y": 40
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Qty",
+   "lines": [
+    {
+     "text": "Qty",
+     "corners": [
+      {
+       "x": 853,
+       "y": 377
+      },
+      {
+       "x": 883,
+       "y": 377
+      },
+      {
+       "x": 883,
+       "y": 397
+      },
+      {
+       "x": 853,
+       "y": 397
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "Unit",
+   "lines": [
+    {
+     "text": "Unit",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 377
+      },
+      {
+       "x": 1042,
+       "y": 377
+      },
+      {
+       "x": 1042,
+       "y": 397
+      },
+      {
+       "x": 1007,
+       "y": 397
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "64",
+   "lines": [
+    {
+     "text": "64",
+     "corners": [
+      {
+       "x": 853,
+       "y": 417
+      },
+      {
+       "x": 873,
+       "y": 417
+      },
+      {
+       "x": 873,
+       "y": 437
+      },
+      {
+       "x": 853,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 417
+      },
+      {
+       "x": 1044,
+       "y": 417
+      },
+      {
+       "x": 1044,
+       "y": 437
+      },
+      {
+       "x": 1007,
+       "y": 437
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "20",
+   "lines": [
+    {
+     "text": "20",
+     "corners": [
+      {
+       "x": 853,
+       "y": 457
+      },
+      {
+       "x": 873,
+       "y": 457
+      },
+      {
+       "x": 873,
+       "y": 477
+      },
+      {
+       "x": 853,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 457
+      },
+      {
+       "x": 1044,
+       "y": 457
+      },
+      {
+       "x": 1044,
+       "y": 477
+      },
+      {
+       "x": 1007,
+       "y": 477
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "12",
+   "lines": [
+    {
+     "text": "12",
+     "corners": [
+      {
+       "x": 853,
+       "y": 497
+      },
+      {
+       "x": 873,
+       "y": 497
+      },
+      {
+       "x": 873,
+       "y": 517
+      },
+      {
+       "x": 853,
+       "y": 517
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "BOX",
+   "lines": [
+    {
+     "text": "BOX",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 497
+      },
+      {
+       "x": 1045,
+       "y": 497
+      },
+      {
+       "x": 1045,
+       "y": 517
+      },
+      {
+       "x": 1007,
+       "y": 517
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "8",
+   "lines": [
+    {
+     "text": "8",
+     "corners": [
+      {
+       "x": 853,
+       "y": 537
+      },
+      {
+       "x": 863,
+       "y": 537
+      },
+      {
+       "x": 863,
+       "y": 557
+      },
+      {
+       "x": 853,
+       "y": 557
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PAIL",
+   "lines": [
+    {
+     "text": "PAIL",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 537
+      },
+      {
+       "x": 1045,
+       "y": 537
+      },
+      {
+       "x": 1045,
+       "y": 557
+      },
+      {
+       "x": 1007,
+       "y": 557
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "15",
+   "lines": [
+    {
+     "text": "15",
+     "corners": [
+      {
+       "x": 853,
+       "y": 598
+      },
+      {
+       "x": 873,
+       "y": 598
+      },
+      {
+       "x": 873,
+       "y": 618
+      },
+      {
+       "x": 853,
+       "y": 618
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "PCS",
+   "lines": [
+    {
+     "text": "PCS",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 598
+      },
+      {
+       "x": 1044,
+       "y": 598
+      },
+      {
+       "x": 1044,
+       "y": 618
+      },
+      {
+       "x": 1007,
+       "y": 618
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "12.5",
+   "lines": [
+    {
+     "text": "12.5",
+     "corners": [
+      {
+       "x": 853,
+       "y": 638
+      },
+      {
+       "x": 888,
+       "y": 638
+      },
+      {
+       "x": 888,
+       "y": 658
+      },
+      {
+       "x": 853,
+       "y": 658
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "text": "TON",
+   "lines": [
+    {
+     "text": "TON",
+     "corners": [
+      {
+       "x": 1007,
+       "y": 638
+      },
+      {
+       "x": 1045,
+       "y": 638
+      },
+      {
+       "x": 1045,
+       "y": 658
+      },
+      {
+       "x": 1007,
+       "y": 658
+      }
+     ],
+     "confidence": 0.95
+    }
+   ]
+  }
+ ]
+}
