@@ -51,6 +51,14 @@ export async function improveWithAi(
       if (error.status === 503) {
         return { extracted: device, outcome: { status: 'unavailable', message } };
       }
+      // A timeout means the server was reached but the AI step was slow
+      // (usually an overloaded model). It is not an offline result.
+      if (error.timedOut) {
+        return {
+          extracted: device,
+          outcome: { status: 'failed', message: 'it took too long, the AI service may be busy' },
+        };
+      }
       if (error.status === 0) {
         return { extracted: device, outcome: { status: 'offline', message } };
       }

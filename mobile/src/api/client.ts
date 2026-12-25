@@ -12,12 +12,20 @@ const REQUEST_TIMEOUT_MS = 20000;
 export class ApiError extends Error {
   status: number;
   detail: unknown;
+  /** True when the server was reached but did not answer within the limit. */
+  timedOut: boolean;
 
-  constructor(message: string, status: number, detail: unknown = null) {
+  constructor(
+    message: string,
+    status: number,
+    detail: unknown = null,
+    timedOut: boolean = false,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.detail = detail;
+    this.timedOut = timedOut;
   }
 }
 
@@ -56,7 +64,7 @@ async function requestJson<T>(
   } catch (error) {
     const name = (error as { name?: string } | null)?.name;
     if (name === 'AbortError') {
-      throw new ApiError('The server did not answer in time.', 0);
+      throw new ApiError('The server did not answer in time.', 0, null, true);
     }
     throw new ApiError(
       'Cannot reach the server. Check the server address and the Wi-Fi connection.',
@@ -161,6 +169,12 @@ export function confirmDelivery(
 }
 
 /**
+ * The server retries an overloaded AI model for up to 30 s
+ * (OCR_LLM_TOTAL_TIMEOUT_S), so wait a little longer than that.
+ */
+const EXTRACT_TIMEOUT_MS = 45000;
+
+/**
  * Ask the server's AI step to improve the phone's OCR result. Sends the
  * straightened page image, the phone's parsed result and the layout text.
  * Throws ApiError: status 503 means the AI step is not configured, 0 means
@@ -188,6 +202,6 @@ export function extractDocument(
       headers: { Accept: 'application/json' },
       body: form,
     },
-    25000,
+    EXTRACT_TIMEOUT_MS,
   );
 }

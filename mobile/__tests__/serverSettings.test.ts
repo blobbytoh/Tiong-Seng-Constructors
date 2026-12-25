@@ -21,6 +21,7 @@ jest.mock('react-native-blob-util', () => {
   };
 });
 
+import { DEFAULT_API_BASE_URL } from '../src/api/config';
 import { loadServerUrl, saveServerUrl } from '../src/api/serverSettings';
 
 beforeEach(() => {
@@ -31,7 +32,7 @@ beforeEach(() => {
 
 describe('server settings', () => {
   it('returns the default address when nothing is saved', async () => {
-    await expect(loadServerUrl()).resolves.toBe('http://10.0.2.2:8000');
+    await expect(loadServerUrl()).resolves.toBe(DEFAULT_API_BASE_URL);
   });
 
   it('saves a normalised address and loads it again', async () => {
@@ -55,9 +56,20 @@ describe('server settings', () => {
     mockFiles['/docs/scanner-settings.json'] = JSON.stringify({
       serverUrl: 'not a url',
     });
-    await expect(loadServerUrl()).resolves.toBe('http://10.0.2.2:8000');
+    await expect(loadServerUrl()).resolves.toBe(DEFAULT_API_BASE_URL);
 
     mockFiles['/docs/scanner-settings.json'] = '{broken json';
-    await expect(loadServerUrl()).resolves.toBe('http://10.0.2.2:8000');
+    await expect(loadServerUrl()).resolves.toBe(DEFAULT_API_BASE_URL);
   });
+});
+
+test('release builds allow plain http to the default server host', () => {
+  const fs = require('fs') as { readFileSync: (path: string, encoding: string) => string };
+  const path = require('path') as { join: (...parts: string[]) => string };
+  const xml = fs.readFileSync(
+    path.join('android', 'app', 'src', 'main', 'res', 'xml', 'network_security_config.xml'),
+    'utf8',
+  );
+  const host = new URL(DEFAULT_API_BASE_URL).hostname;
+  expect(xml).toContain(`>${host}</domain>`);
 });

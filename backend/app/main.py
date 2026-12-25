@@ -97,6 +97,17 @@ def _load_delivery(db: Session, delivery_id: int) -> Delivery | None:
 SAME_SUPPLIER_MIN_SIMILARITY = 0.5
 
 
+# Letters OCR often reads in place of digits (and the other way round). DO
+# numbers are compared with these folded together, so "MRM-D0-2026-9516"
+# (zero) and "MRM-DO-2026-9516" (letter O) are the same DO.
+_OCR_CONFUSABLE = str.maketrans({"O": "0", "I": "1", "L": "1", "S": "5", "B": "8"})
+
+
+def do_number_key(value: str | None) -> str:
+    """Comparison key for a DO number: no case, spaces, punctuation or OCR mix-ups."""
+    return normalize_code(value).translate(_OCR_CONFUSABLE)
+
+
 def _find_saved_delivery(
     db: Session,
     do_number: str | None,
@@ -106,11 +117,11 @@ def _find_saved_delivery(
 ) -> Delivery | None:
     """The saved delivery with this DO number, or None.
 
-    DO numbers are compared without case, spaces or punctuation. When both
+    DO numbers are compared with do_number_key. When both
     sides name a supplier, a clearly different supplier is not a match. The
     table is small, so rows are compared in Python and no index is needed.
     """
-    key = normalize_code(do_number)
+    key = do_number_key(do_number)
     if not key:
         return None
     statement = (
@@ -123,7 +134,7 @@ def _find_saved_delivery(
     for delivery in db.scalars(statement).all():
         if exclude_scan_id is not None and delivery.scan_id == exclude_scan_id:
             continue
-        if normalize_code(delivery.do_number) != key:
+        if do_number_key(delivery.do_number) != key:
             continue
         if supplier_name and delivery.supplier_name:
             score = text_similarity(supplier_name, delivery.supplier_name)

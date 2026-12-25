@@ -577,7 +577,9 @@ export function DeliveryReviewScreen({
                     />
                   </View>
                   <View style={styles.halfColumn}>
-                    <Text style={styles.fieldLabel}>Specification</Text>
+                    <Text style={styles.fieldLabel}>
+                      Specification <Text style={styles.optionalLabel}>(optional)</Text>
+                    </Text>
                     <TextInput
                       value={material.specification}
                       onChangeText={value =>
@@ -588,7 +590,7 @@ export function DeliveryReviewScreen({
                         )
                       }
                       editable={!isLocked}
-                      placeholder="Specification"
+                      placeholder="Leave blank if none"
                       placeholderTextColor="#64748b"
                       style={styles.input}
                       testID={`material-${index}-specification`}
@@ -1055,6 +1057,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 4,
   },
+  optionalLabel: {
+    color: '#64748b',
+    fontWeight: '400',
+  },
+
   badge: {
     borderRadius: 999,
     borderWidth: 1,

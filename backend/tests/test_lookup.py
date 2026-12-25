@@ -86,3 +86,24 @@ def test_confirming_the_same_do_from_a_new_scan_is_rejected(
 
     # The same scan sent again is still an idempotent repeat, not a duplicate.
     assert confirm(seeded_client, payload_for("scan-dup-1")).status_code == 200
+
+
+def test_ocr_look_alike_characters_match_the_same_do(seeded_client: TestClient) -> None:
+    assert confirm(seeded_client, payload_for("scan-ocr-1")).status_code == 201
+    # Letter O read as zero, and I read as one.
+    assert lookup(seeded_client, "TS-D0-2026-00I").json()["status"] == "processed"
+
+    second = payload_for("scan-ocr-2")
+    second["correctedExtracted"]["fields"]["doNumber"]["value"] = "TS-D0-2026-001"
+    response = confirm(seeded_client, second)
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "duplicate_do"
+
+
+def test_do_number_key() -> None:
+    from app.main import do_number_key
+
+    assert do_number_key("MRM-D0-2026-9516") == do_number_key("mrm do 2026/9516")
+    assert do_number_key("TS-DO-2026-001") != do_number_key("TS-DO-2026-002")
+    assert do_number_key(None) == ""
+

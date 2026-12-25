@@ -2,8 +2,9 @@
 
 The phone reads the document with ML Kit and parses it on the device. That
 result can miss fields on unfamiliar layouts. This module sends the rectified
-image and the OCR text to a Gemini model, asks for the same structured fields,
-and merges both results.
+image and the OCR text to an AI model (Anthropic Claude or Google Gemini,
+chosen with OCR_LLM_PROVIDER), asks for the same structured fields, and merges
+both results.
 
 Rules that keep the result honest:
 - The model is told to copy only what is printed and to return null otherwise.
@@ -15,9 +16,11 @@ Rules that keep the result honest:
 
 from __future__ import annotations
 
+import base64
 import os
 import re
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field
 
@@ -136,45 +139,102 @@ OCR text, one visual row per line:
 # ---- Configuration ----------------------------------------------------------
 
 
+PROVIDERS = ("claude", "gemini")
+DEFAULT_MODELS = {"claude": "claude-opus-5-5", "gemini": "gemini-3.5-flash-lite"}
+KEY_VARIABLES = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+
+
 @dataclass(frozen=True)
 class LlmSettings:
     enabled: bool
-    api_key: str
+    # Never shown when the settings are printed or logged.
+    api_key: str = field(repr=False)
     model: str
+    # Longest wait for one model call.
     timeout_s: float
+    # Longest wait for all attempts together. The phone gives up after 45 s,
+    # so this stays well below that.
+    total_timeout_s: float = 30.0
+    provider: str = "gemini"
+    # Claude only: how much the model thinks before answering.
+    effort: str = "medium"
+
+    @property
+    def has_credentials(self) -> bool:
+        if self.api_key:
+            return True
+        # Without a key, the Anthropic SDK still finds ANTHROPIC_AUTH_TOKEN or
+        # an `ant auth login` sign-in (stored under %APPDATA%\\Anthropic on
+        # Windows, ~/.config/anthropic elsewhere). Let the SDK decide; if it
+        # finds nothing, the call reports "credentials are not set".
+        return self.provider == "claude"
 
 
 def load_settings() -> LlmSettings:
+    provider = os.getenv("OCR_LLM_PROVIDER", "gemini").strip().lower() or "gemini"
+    if provider not in PROVIDERS:
+        provider = "gemini"
+    if provider == "claude":
+        model = os.getenv("OCR_CLAUDE_MODEL", "").strip()
+    else:
+        # OCR_LLM_MODEL is the older name of the Gemini model setting.
+        model = (
+            os.getenv("OCR_GEMINI_MODEL", "").strip()
+            or os.getenv("OCR_LLM_MODEL", "").strip()
+        )
     return LlmSettings(
         enabled=os.getenv("OCR_LLM_ENABLED", "true").strip().lower()
         not in {"0", "false", "no", "off"},
-        api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        model=os.getenv("OCR_LLM_MODEL", "gemini-3.5-flash-lite").strip()
-        or "gemini-3.5-flash-lite",
+        api_key=os.getenv(KEY_VARIABLES[provider], "").strip(),
+        model=model or DEFAULT_MODELS[provider],
         timeout_s=float(os.getenv("OCR_LLM_TIMEOUT_S", "20") or 20),
+        total_timeout_s=float(os.getenv("OCR_LLM_TOTAL_TIMEOUT_S", "30") or 30),
+        provider=provider,
+        effort=os.getenv("OCR_CLAUDE_EFFORT", "medium").strip().lower() or "medium",
     )
 
 
 # ---- Model call ---------------------------------------------------------------
 
 
-def call_gemini(
-    image: bytes, mime_type: str, layout_text: str, settings: LlmSettings
+# Answers the AI services give when they are overloaded or briefly down
+# (529 is Anthropic's "overloaded"); a retry a second or two later usually works.
+RETRYABLE_STATUS = {429, 500, 502, 503, 504, 529}
+RETRY_DELAYS_S = (1.0, 2.0)
+# Do not start another attempt with less time than this left in the budget.
+MIN_ATTEMPT_S = 4.0
+
+# Replaced in tests.
+_sleep = time.sleep
+_now = time.monotonic
+
+
+class _RetryableFailure(Exception):
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+def _prompt(layout_text: str) -> str:
+    return PROMPT.format(layout_text=layout_text[:12000] or "(none)")
+
+
+def _gemini_once(
+    image: bytes, mime_type: str, layout_text: str, settings: LlmSettings, timeout_s: float
 ) -> LlmDocument:
-    """Ask Gemini for the structured fields. Raises LlmFailed on any error."""
     from google import genai
     from google.genai import errors, types
 
     client = genai.Client(
         api_key=settings.api_key,
-        http_options=types.HttpOptions(timeout=int(settings.timeout_s * 1000)),
+        http_options=types.HttpOptions(timeout=int(timeout_s * 1000)),
     )
     try:
         response = client.models.generate_content(
             model=settings.model,
             contents=[
                 types.Part.from_bytes(data=image, mime_type=mime_type),
-                PROMPT.format(layout_text=layout_text[:12000] or "(none)"),
+                _prompt(layout_text),
             ],
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -183,9 +243,14 @@ def call_gemini(
             ),
         )
     except errors.APIError as exc:
-        raise LlmFailed(f"Gemini request failed ({exc.code}).") from exc
+        message = f"Gemini request failed ({exc.code})."
+        if exc.code in RETRYABLE_STATUS:
+            raise _RetryableFailure(message) from exc
+        raise LlmFailed(message) from exc
     except Exception as exc:  # network errors, timeouts
-        raise LlmFailed(f"Gemini request failed: {type(exc).__name__}.") from exc
+        raise _RetryableFailure(
+            f"Gemini request failed: {type(exc).__name__}."
+        ) from exc
 
     parsed = getattr(response, "parsed", None)
     if isinstance(parsed, LlmDocument):
@@ -197,6 +262,109 @@ def call_gemini(
         except ValueError as exc:
             raise LlmFailed("Gemini returned JSON in an unexpected shape.") from exc
     raise LlmFailed("Gemini returned no result (it may have been blocked).")
+
+
+# Enough for the model's thinking plus the JSON answer for a long DO.
+CLAUDE_MAX_TOKENS = 16000
+
+
+def _claude_once(
+    image: bytes, mime_type: str, layout_text: str, settings: LlmSettings, timeout_s: float
+) -> LlmDocument:
+    import anthropic
+
+    # Our own loop retries within the time budget, so the SDK should not.
+    options: dict = {"max_retries": 0, "timeout": timeout_s}
+    if settings.api_key:
+        options["api_key"] = settings.api_key
+    client = anthropic.Anthropic(**options)
+    try:
+        response = client.beta.messages.parse(
+            model=settings.model,
+            max_tokens=CLAUDE_MAX_TOKENS,
+            # If a safety check declines the page, the API retries it on
+            # Anthropic's recommended fallback model inside the same call.
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            output_config={"effort": settings.effort},
+            output_format=LlmDocument,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": mime_type,
+                                "data": base64.standard_b64encode(image).decode("ascii"),
+                            },
+                        },
+                        {"type": "text", "text": _prompt(layout_text)},
+                    ],
+                }
+            ],
+        )
+    except anthropic.APIStatusError as exc:
+        message = f"Claude request failed ({exc.status_code})."
+        if exc.status_code in RETRYABLE_STATUS:
+            raise _RetryableFailure(message) from exc
+        raise LlmFailed(message) from exc
+    except anthropic.APIConnectionError as exc:  # includes timeouts
+        raise _RetryableFailure(
+            f"Claude request failed: {type(exc).__name__}."
+        ) from exc
+    except TypeError as exc:  # the SDK found no credentials
+        raise LlmUnavailable(
+            "Claude credentials are not set on the server: run `ant auth login` "
+            "on the server or set ANTHROPIC_API_KEY."
+        ) from exc
+
+    if response.stop_reason == "refusal":
+        raise LlmFailed("Claude declined to read this page.")
+    if response.stop_reason == "max_tokens":
+        raise LlmFailed("Claude's answer was cut off.")
+    parsed = response.parsed_output
+    if not isinstance(parsed, LlmDocument):
+        raise LlmFailed("Claude returned no usable result.")
+    return parsed
+
+
+def call_model(
+    image: bytes, mime_type: str, layout_text: str, settings: LlmSettings
+) -> LlmDocument:
+    """Ask the configured model for the structured fields.
+
+    Raises LlmFailed on any error, or LlmUnavailable when credentials are missing.
+
+    Overload answers (429/5xx), timeouts and network errors are retried with
+    a short pause, as long as the whole call stays within total_timeout_s.
+    """
+    once = _claude_once if settings.provider == "claude" else _gemini_once
+    deadline = _now() + settings.total_timeout_s
+    attempt = 0
+    while True:
+        remaining = deadline - _now()
+        try:
+            return once(
+                image,
+                mime_type,
+                layout_text,
+                settings,
+                timeout_s=max(1.0, min(settings.timeout_s, remaining)),
+            )
+        except _RetryableFailure as failure:
+            if attempt >= len(RETRY_DELAYS_S):
+                raise LlmFailed(failure.message) from failure
+            delay = RETRY_DELAYS_S[attempt]
+            if deadline - _now() - delay < MIN_ATTEMPT_S:
+                raise LlmFailed(failure.message) from failure
+            _sleep(delay)
+            attempt += 1
+
+
+# The older name, kept for callers written when Gemini was the only provider.
+call_gemini = call_model
 
 
 # ---- Grounding and merge ------------------------------------------------------
@@ -381,8 +549,10 @@ def extract_document(
     settings = settings or load_settings()
     if not settings.enabled:
         raise LlmUnavailable("AI extraction is turned off (OCR_LLM_ENABLED).")
-    if not settings.api_key:
-        raise LlmUnavailable("GEMINI_API_KEY is not set on the server.")
-    llm = call_gemini(image, mime_type, layout_text, settings)
+    if not settings.has_credentials:
+        raise LlmUnavailable(
+            f"{KEY_VARIABLES[settings.provider]} is not set on the server."
+        )
+    llm = call_model(image, mime_type, layout_text, settings)
     ocr_text = f"{device.raw_text}\n{layout_text}"
     return merge_extractions(device, llm, ocr_text)

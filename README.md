@@ -21,7 +21,7 @@ repository:
 | Phase 6 — FastAPI backend integration and PO matching | Implemented in [`backend/`](backend/); Python tests and a live HTTP check pass |
 | Phase 7 — delivery confirmation workflow and dashboard | Implemented in `mobile/` and `backend/`; Python tests pass; phone test not run here |
 | Scanner UI revision | Bottom processing drawer, always-visible top FPS and confidence, and a review page after OCR are implemented |
-| OCR accuracy pass | Manual scan button, burst capture, native page straightening, layout and table reconstruction, two-photo fusion, server AI check (Gemini) and an evaluation set; native build and phone test not run here |
+| OCR accuracy pass | Manual scan button, burst capture, native page straightening, layout and table reconstruction, two-photo fusion, server AI check (Claude or Gemini) and an evaluation set; native build and phone test not run here |
 
 The original brief asked to reuse an existing FastAPI backend, PostgreSQL
 database and React web dashboard, but none existed in the repository. The
@@ -75,8 +75,10 @@ small card (not a blocking dialog) asks **Process** or **Not now**.
 
 **Processing** (only after Process; the phone can be lowered):
 
-5. sends the photo already taken to the backend (`POST /api/ocr/extract`), where Gemini
-   checks and fills the result. Values the AI reads that are not in the OCR
+5. sends the photo already taken to the backend (`POST /api/ocr/extract`),
+   where an AI model checks and fills the result. `OCR_LLM_PROVIDER` in
+   `backend/.env` picks Claude (`claude`, Claude Opus 5.5) or Gemini
+   (`gemini`, the default when the setting is missing). Values the AI reads that are not in the OCR
    text, and values where the phone and the AI disagree, are flagged for
    review. If the server is offline, the phone's result is used and the
    review page says so;
@@ -84,9 +86,10 @@ small card (not a blocking dialog) asks **Process** or **Not now**.
    refused (`409`, code `duplicate_do`), so "Process anyway" on an unclear DO
    number cannot create a duplicate.
 
-**Privacy:** step 5 sends the delivery order image and its text to Google's
-Gemini API. Set `OCR_LLM_ENABLED=false` in `backend/.env` to keep everything
-on the phone and your server.
+**Privacy:** step 5 sends the delivery order image and its text to the
+chosen AI provider: Anthropic's Claude API (`OCR_LLM_PROVIDER=claude`) or
+Google's Gemini API (`gemini`). Set `OCR_LLM_ENABLED=false` in
+`backend/.env` to keep everything on the phone and your server.
 
 The evaluation set is in [`tools/ocr-eval/`](tools/ocr-eval/):
 `python tools/ocr-eval/generate_samples.py` renders 12 fictional sample DOs

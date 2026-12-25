@@ -12,6 +12,7 @@ only add to it through the merge.
 from __future__ import annotations
 
 import json
+import time
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -100,17 +101,22 @@ def _run_sample(folder: Path, settings) -> tuple[str, list]:
     truth = json.loads((folder / "truth.json").read_text(encoding="utf-8"))
     layout = json.loads((folder / "layout.json").read_text(encoding="utf-8"))
     device = ExtractedDocument(raw_text=layout["text"])
+    started = time.monotonic()
     doc = ocr_extract.extract_document(
         (folder / "page.png").read_bytes(), "image/png", device, layout["text"], settings
     )
+    LATENCIES[folder.name] = time.monotonic() - started
     return folder.name, score(truth, doc)
+
+
+LATENCIES: dict[str, float] = {}
 
 
 @pytest.mark.llm
 def test_ai_extraction_accuracy_on_samples():
     settings = ocr_extract.load_settings()
-    if not settings.api_key:
-        pytest.skip("GEMINI_API_KEY is not set")
+    if not settings.has_credentials:
+        pytest.skip(f"No credentials for {settings.provider}")
     folders = sorted(p for p in SAMPLES.iterdir() if (p / "truth.json").exists()) if SAMPLES.exists() else []
     if not folders:
         pytest.skip("No samples; run python tools/ocr-eval/generate_samples.py")
@@ -126,7 +132,15 @@ def test_ai_extraction_accuracy_on_samples():
             entry = by_item.setdefault(name, [0, 0])
             entry[0] += ok
             entry[1] += 1
-    print(f"\nAI extraction: {100 * correct / total:.1f}% of items correct")
+    print(
+        f"\nAI extraction ({settings.provider}, {settings.model}): "
+        f"{100 * correct / total:.1f}% of items correct"
+    )
+    times = sorted(LATENCIES.values())
+    print(
+        f"  time per DO: median {times[len(times) // 2]:.1f} s, "
+        f"slowest {times[-1]:.1f} s (the phone waits up to 45 s)"
+    )
     for name, (good, count) in by_item.items():
         print(f"  {name:22} {good:3}/{count:<3} {100 * good / count:.0f}%")
     for sample, items in results:

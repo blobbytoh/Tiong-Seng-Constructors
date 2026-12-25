@@ -1,11 +1,15 @@
 /**
  * Backend address settings.
  *
- * 10.0.2.2 is the host machine from the Android emulator. On a physical phone,
- * enter the computer's LAN address on the review page, for example
- * http://192.168.1.20:8000.
+ * The default is the trial laptop's Wi-Fi address. It can be changed on the
+ * review page. Other useful values: http://10.0.2.2:8000 from the Android
+ * emulator, http://localhost:8000 over USB with `adb reverse tcp:8000 tcp:8000`.
+ *
+ * Release builds only allow plain http:// to the hosts listed in
+ * android/app/src/main/res/xml/network_security_config.xml. Update both if the
+ * laptop's address changes.
  */
-export const DEFAULT_API_BASE_URL = 'http://10.0.2.2:8000';
+export const DEFAULT_API_BASE_URL = 'http://192.168.1.7:8000';
 
 const SERVER_URL_PATTERN =
   /^(https?):\/\/([^/\s:?#]+)(?::(\d{1,5}))?(\/[^\s?#]*)?$/i;

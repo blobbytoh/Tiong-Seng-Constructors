@@ -4,5 +4,6 @@ SQLAlchemy==2.0.36
 pydantic==2.14.4
 python-multipart==0.0.20
 psycopg[binary]==3.2.3
+anthropic>=1.17,<2
 google-genai>=1.0,<4
 python-dotenv==1.0.1
